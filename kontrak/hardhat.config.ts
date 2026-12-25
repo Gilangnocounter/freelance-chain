@@ -7,8 +7,12 @@ import { configVariable, defineConfig } from "hardhat/config";
 const berkasEnv = fileURLToPath(new URL(".env", import.meta.url));
 if (existsSync(berkasEnv)) process.loadEnvFile(berkasEnv);
 
+// Build cakupan berisi kode tambahan. scripts/laporan.ts memberinya folder sendiri supaya tidak tercampur.
+const ruang = process.env.RUANG_BUILD;
+
 export default defineConfig({
   plugins: [hardhatToolboxMochaEthers],
+  paths: ruang === undefined ? {} : { cache: `cache/${ruang}/cache`, artifacts: `cache/${ruang}/artifacts` },
   solidity: {
     version: "0.8.28",
     settings: {
