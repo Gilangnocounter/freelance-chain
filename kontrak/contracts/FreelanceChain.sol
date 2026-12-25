@@ -152,6 +152,49 @@ contract FreelanceChain {
         emit ProyekDibatalkan(id, p.nilai);
     }
 
+    function serahkanHasil(uint256 id, bytes32 hashHasil) external {
+        Proyek storage p = _ambilSebagaiFreelancer(id);
+        if (p.status != Status.Berjalan && p.status != Status.Diserahkan) revert StatusTidakSesuai(p.status);
+        if (block.timestamp >= p.tenggat) revert TenggatTerlewat(p.tenggat);
+        if (hashHasil == bytes32(0)) revert HashKosong();
+
+        uint40 batasTinjau = uint40(block.timestamp) + p.masaTinjau;
+        p.status = Status.Diserahkan;
+        p.batasTinjau = batasTinjau;
+        p.hashHasil = hashHasil;
+        emit HasilDiserahkan(id, hashHasil, batasTinjau);
+    }
+
+    function setujuiHasil(uint256 id, bytes32 hashHasil) external {
+        Proyek storage p = _ambilSebagaiKlien(id);
+        if (p.status != Status.Diserahkan && p.status != Status.Disengketakan) revert StatusTidakSesuai(p.status);
+        if (hashHasil != p.hashHasil) revert HashTidakCocok(p.hashHasil);
+
+        p.status = Status.Selesai;
+        saldoTarik[p.freelancer] += p.nilai;
+        emit HasilDisetujui(id, hashHasil, p.nilai);
+    }
+
+    function klaimSetelahTinjau(uint256 id) external {
+        Proyek storage p = _ambilSebagaiFreelancer(id);
+        _wajibStatus(p, Status.Diserahkan);
+        if (block.timestamp < p.batasTinjau) revert MasaTinjauBelumHabis(p.batasTinjau);
+
+        p.status = Status.Selesai;
+        saldoTarik[p.freelancer] += p.nilai;
+        emit DiklaimSetelahTinjau(id, p.nilai);
+    }
+
+    function klaimSetelahTenggat(uint256 id) external {
+        Proyek storage p = _ambilSebagaiKlien(id);
+        _wajibStatus(p, Status.Berjalan);
+        if (block.timestamp < p.tenggat) revert TenggatBelumLewat(p.tenggat);
+
+        p.status = Status.Dikembalikan;
+        saldoTarik[p.klien] += p.nilai;
+        emit DiklaimSetelahTenggat(id, p.nilai);
+    }
+
     function ambilProyek(uint256 id) external view returns (Proyek memory) {
         return _ambil(id);
     }

@@ -80,3 +80,24 @@ export async function berjalan() {
   await s.kontrak.connect(s.freelancer).setujuiSyarat(s.id);
   return s;
 }
+
+/** HASH_A diserahkan satu hari setelah proyek dibuat. */
+export async function diserahkan() {
+  const s = await berjalan();
+  const waktuSerah = s.tenggat - 6 * HARI;
+  await padaWaktu(waktuSerah);
+  await s.kontrak.connect(s.freelancer).serahkanHasil(s.id, HASH_A);
+  return { ...s, waktuSerah, batasTinjau: waktuSerah + MASA };
+}
+
+/** Periksa status akhir beserta hak kedua pihak. ETH belum boleh keluar dari kontrak. */
+export async function periksaAkhir(
+  s: { kontrak: FreelanceChain; alamat: string; id: bigint; klien: any; freelancer: any; penengah: any },
+  status: bigint, hakFreelancer: bigint, hakKlien: bigint,
+) {
+  expect((await s.kontrak.ambilProyek(s.id)).status).to.equal(status);
+  expect(await s.kontrak.saldoTarik(s.freelancer.address)).to.equal(hakFreelancer);
+  expect(await s.kontrak.saldoTarik(s.klien.address)).to.equal(hakKlien);
+  expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(0n);
+  expect(await ethers.provider.getBalance(s.alamat)).to.equal(hakFreelancer + hakKlien);
+}
