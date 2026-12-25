@@ -101,3 +101,38 @@ export async function periksaAkhir(
   expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(0n);
   expect(await ethers.provider.getBalance(s.alamat)).to.equal(hakFreelancer + hakKlien);
 }
+
+/** Sengketa diajukan satu hari setelah hasil diserahkan. */
+export async function disengketakan() {
+  const s = await diserahkan();
+  const waktuSengketa = s.waktuSerah + HARI;
+  await padaWaktu(waktuSengketa);
+  await s.kontrak.connect(s.klien).ajukanSengketa(s.id);
+  return { ...s, waktuSengketa, batasPutusan: waktuSengketa + MASA };
+}
+
+type Pihak = { kontrak: FreelanceChain; klien: any; freelancer: any; penengah: any; id: bigint; tenggat: number };
+
+/** Bawa proyek berstatus Dibuat ke status mana pun lewat jalur yang sah. */
+export async function bawaKe({ kontrak, klien, freelancer, penengah, id, tenggat }: Pihak, tujuan: bigint) {
+  const k = kontrak.connect(klien);
+  const f = kontrak.connect(freelancer);
+  const p = kontrak.connect(penengah);
+  if (tujuan === Status.Dibuat) return;
+  if (tujuan === Status.Dibatalkan) return void (await k.batalkanProyek(id));
+  await p.terimaPeranPenengah(id);
+  await f.setujuiSyarat(id);
+  if (tujuan === Status.Berjalan) return;
+  if (tujuan === Status.Dikembalikan) {
+    await padaWaktu(tenggat);
+    return void (await k.klaimSetelahTenggat(id));
+  }
+  await f.serahkanHasil(id, HASH_A);
+  if (tujuan === Status.Diserahkan) return;
+  if (tujuan === Status.Selesai) return void (await k.setujuiHasil(id, HASH_A));
+  await k.ajukanSengketa(id);
+  if (tujuan === Status.Disengketakan) return;
+  if (tujuan === Status.Diputus) return void (await p.putuskanSengketa(id, 6_000_000_000_000_000n));
+  await padaWaktu((await kontrak.ambilProyek(id)).batasPutusan);
+  await k.bagiRataSengketa(id);
+}

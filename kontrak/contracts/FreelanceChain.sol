@@ -195,6 +195,44 @@ contract FreelanceChain {
         emit DiklaimSetelahTenggat(id, p.nilai);
     }
 
+    function ajukanSengketa(uint256 id) external {
+        Proyek storage p = _ambilSebagaiKlien(id);
+        _wajibStatus(p, Status.Diserahkan);
+        if (block.timestamp >= p.batasTinjau) revert MasaTinjauHabis(p.batasTinjau);
+
+        uint40 batasPutusan = uint40(block.timestamp) + p.masaPutusan;
+        p.status = Status.Disengketakan;
+        p.batasPutusan = batasPutusan;
+        emit SengketaDiajukan(id, batasPutusan);
+    }
+
+    function putuskanSengketa(uint256 id, uint256 bagianFreelancer) external {
+        Proyek storage p = _ambilSebagaiPenengah(id);
+        _wajibStatus(p, Status.Disengketakan);
+        if (block.timestamp >= p.batasPutusan) revert MasaPutusanHabis(p.batasPutusan);
+        if (bagianFreelancer > p.nilai) revert BagianMelebihiNilai(bagianFreelancer, p.nilai);
+
+        uint256 bagianKlien = p.nilai - bagianFreelancer;
+        p.status = Status.Diputus;
+        saldoTarik[p.freelancer] += bagianFreelancer;
+        saldoTarik[p.klien] += bagianKlien;
+        emit SengketaDiputus(id, bagianFreelancer, bagianKlien);
+    }
+
+    function bagiRataSengketa(uint256 id) external {
+        Proyek storage p = _ambil(id);
+        _wajibStatus(p, Status.Disengketakan);
+        if (block.timestamp < p.batasPutusan) revert MasaPutusanBelumHabis(p.batasPutusan);
+
+        // Nilai ganjil: 1 wei sisanya untuk klien.
+        uint256 bagianFreelancer = p.nilai / 2;
+        uint256 bagianKlien = p.nilai - bagianFreelancer;
+        p.status = Status.DibagiRata;
+        saldoTarik[p.freelancer] += bagianFreelancer;
+        saldoTarik[p.klien] += bagianKlien;
+        emit SengketaDibagiRata(id, bagianFreelancer, bagianKlien, msg.sender);
+    }
+
     function ambilProyek(uint256 id) external view returns (Proyek memory) {
         return _ambil(id);
     }
