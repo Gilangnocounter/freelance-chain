@@ -1,0 +1,247 @@
+{
+  "contracts": {
+    "contracts/FreelanceChain.sol:FreelanceChain": {
+      "sourceName": "contracts/FreelanceChain.sol",
+      "contractName": "FreelanceChain",
+      "proxyChain": [],
+      "deployment": {
+        "min": 9439163,
+        "max": 9439163,
+        "avg": 9439163,
+        "median": 9439163,
+        "count": 25,
+        "runtimeSize": 5898
+      },
+      "functions": {
+        "ajukanSengketa": {
+          "min": 44503,
+          "max": 44503,
+          "avg": 44503,
+          "median": 44503,
+          "count": 76
+        },
+        "ambilProyek": {
+          "min": 30004,
+          "max": 30004,
+          "avg": 30004,
+          "median": 30004,
+          "count": 1763
+        },
+        "bagiRataSengketa": {
+          "min": 61775,
+          "max": 257615,
+          "avg": 223556,
+          "median": 257615,
+          "count": 23
+        },
+        "batalkanProyek": {
+          "min": 44510,
+          "max": 142430,
+          "avg": 100177,
+          "median": 142430,
+          "count": 146
+        },
+        "buatProyek": {
+          "min": 590945,
+          "max": 688889,
+          "avg": 604108,
+          "median": 590969,
+          "count": 231
+        },
+        "jumlahProyek": {
+          "min": 17369,
+          "max": 17369,
+          "avg": 17369,
+          "median": 17369,
+          "count": 36
+        },
+        "klaimSetelahTenggat": {
+          "min": 44605,
+          "max": 142525,
+          "avg": 103872,
+          "median": 142525,
+          "count": 38
+        },
+        "klaimSetelahTinjau": {
+          "min": 48758,
+          "max": 146678,
+          "avg": 111071,
+          "median": 146678,
+          "count": 11
+        },
+        "putuskanSengketa": {
+          "min": 61815,
+          "max": 257691,
+          "avg": 198897,
+          "median": 257643,
+          "count": 34
+        },
+        "saldoTarik": {
+          "min": 18014,
+          "max": 18026,
+          "avg": 18023,
+          "median": 18026,
+          "count": 66
+        },
+        "serahkanHasil": {
+          "min": 37694,
+          "max": 155451,
+          "avg": 146597,
+          "median": 155451,
+          "count": 165
+        },
+        "setujuiHasil": {
+          "min": 49631,
+          "max": 147714,
+          "avg": 113134,
+          "median": 147551,
+          "count": 54
+        },
+        "setujuiSyarat": {
+          "min": 32223,
+          "max": 32223,
+          "avg": 32223,
+          "median": 32223,
+          "count": 211
+        },
+        "tarikSaldo": {
+          "min": 40521,
+          "max": 40521,
+          "avg": 40521,
+          "median": 40521,
+          "count": 102
+        },
+        "terimaPeranPenengah": {
+          "min": 32080,
+          "max": 32080,
+          "avg": 32080,
+          "median": 32080,
+          "count": 276
+        }
+      }
+    },
+    "contracts/uji/PemaksaEth.sol:PemaksaEth": {
+      "sourceName": "contracts/uji/PemaksaEth.sol",
+      "contractName": "PemaksaEth",
+      "proxyChain": [],
+      "deployment": {
+        "min": 217564,
+        "max": 217564,
+        "avg": 217564,
+        "median": 217564,
+        "count": 1,
+        "runtimeSize": 0
+      },
+      "functions": null
+    },
+    "contracts/uji/PembacaSemua.sol:PembacaSemua": {
+      "sourceName": "contracts/uji/PembacaSemua.sol",
+      "contractName": "PembacaSemua",
+      "proxyChain": [],
+      "deployment": {
+        "min": 2813652,
+        "max": 2813652,
+        "avg": 2813652,
+        "median": 2813652,
+        "count": 1,
+        "runtimeSize": 1685
+      },
+      "functions": {
+        "ringkas": {
+          "min": 58329,
+          "max": 3310841,
+          "avg": 1606300,
+          "median": 1500080,
+          "count": 1507
+        }
+      }
+    },
+    "contracts/uji/PenerimaMenolak.sol:PenerimaMenolak": {
+      "sourceName": "contracts/uji/PenerimaMenolak.sol",
+      "contractName": "PenerimaMenolak",
+      "proxyChain": [],
+      "deployment": {
+        "min": 858933,
+        "max": 858933,
+        "avg": 858933,
+        "median": 858933,
+        "count": 2,
+        "runtimeSize": 421
+      },
+      "functions": {
+        "teruskan": {
+          "min": 48963,
+          "max": 702448,
+          "avg": 375706,
+          "median": 375706,
+          "count": 2
+        }
+      }
+    },
+    "contracts/uji/PenerimaPanggilUlang.sol:PenerimaPanggilUlang": {
+      "sourceName": "contracts/uji/PenerimaPanggilUlang.sol",
+      "contractName": "PenerimaPanggilUlang",
+      "proxyChain": [],
+      "deployment": {
+        "min": 2869685,
+        "max": 2869697,
+        "avg": 2869693,
+        "median": 2869697,
+        "count": 3,
+        "runtimeSize": 1649
+      },
+      "functions": {
+        "errorPanggilanDalam": {
+          "min": 18207,
+          "max": 18207,
+          "avg": 18207,
+          "median": 18207,
+          "count": 2
+        },
+        "hakSaatMenerima": {
+          "min": 17391,
+          "max": 17391,
+          "avg": 17391,
+          "median": 17391,
+          "count": 2
+        },
+        "jumlahMasuk": {
+          "min": 17312,
+          "max": 17312,
+          "avg": 17312,
+          "median": 17312,
+          "count": 1
+        },
+        "teruskan": {
+          "min": 36705,
+          "max": 702470,
+          "avg": 219502,
+          "median": 159939,
+          "count": 8
+        }
+      }
+    },
+    "contracts/uji/PenerimaPenghabisGas.sol:PenerimaPenghabisGas": {
+      "sourceName": "contracts/uji/PenerimaPenghabisGas.sol",
+      "contractName": "PenerimaPenghabisGas",
+      "proxyChain": [],
+      "deployment": {
+        "min": 823361,
+        "max": 823361,
+        "avg": 823361,
+        "median": 823361,
+        "count": 1,
+        "runtimeSize": 398
+      },
+      "functions": {
+        "teruskan": {
+          "min": 48963,
+          "max": 702448,
+          "avg": 375706,
+          "median": 375706,
+          "count": 2
+        }
+      }
+    }
+  }
+}
