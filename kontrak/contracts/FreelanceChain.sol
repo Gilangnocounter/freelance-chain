@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+
 /// @title FreelanceChain
 /// @notice Menahan pembayaran proyek freelance sampai klien setuju, batas waktu lewat, atau penengah memutus.
 /// @dev Tanpa pemilik, jeda, upgrade, dan receive().
-contract FreelanceChain {
+contract FreelanceChain is ReentrancyGuard {
     enum Status {
         TidakAda,
         Dibuat,
@@ -231,6 +233,17 @@ contract FreelanceChain {
         saldoTarik[p.freelancer] += bagianFreelancer;
         saldoTarik[p.klien] += bagianKlien;
         emit SengketaDibagiRata(id, bagianFreelancer, bagianKlien, msg.sender);
+    }
+
+    /// @notice Satu-satunya jalan keluar ETH dari kontrak ini.
+    function tarikSaldo() external nonReentrant {
+        uint256 nominal = saldoTarik[msg.sender];
+        if (nominal == 0) revert SaldoKosong();
+
+        saldoTarik[msg.sender] = 0;
+        (bool berhasil,) = msg.sender.call{value: nominal}("");
+        if (!berhasil) revert TransferGagal();
+        emit SaldoDitarik(msg.sender, nominal);
     }
 
     function ambilProyek(uint256 id) external view returns (Proyek memory) {
