@@ -28,12 +28,16 @@ export async function kirim(
   return { hash, receipt, alasan };
 }
 
+const jeda = (ms: number) => new Promise((lanjut) => setTimeout(lanjut, ms));
+
 async function tunggu(provider: NonNullable<Wallet["provider"]>, hash: string): Promise<TransactionReceipt> {
-  for (;;) {
+  const batas = Date.now() + 5 * 60_000;
+  while (Date.now() < batas) {
     const receipt = await provider.getTransactionReceipt(hash);
     if (receipt !== null) return receipt;
-    await new Promise((lanjut) => setTimeout(lanjut, 1_000));
+    await jeda(1_000);
   }
+  throw new Error(`Transaksi ${hash} belum masuk blok setelah 5 menit. Periksa di explorer sebelum mengirim ulang.`);
 }
 
 /** Receipt tidak memuat alasan, jadi panggilan yang sama diulang dengan eth_call pada blok yang sama. */
@@ -41,13 +45,21 @@ async function bacaAlasan(
   provider: NonNullable<Wallet["provider"]>, dari: string, permintaan: TransactionRequest,
   receipt: TransactionReceipt, antarmuka: Interface,
 ): Promise<string> {
-  try {
-    await provider.call({ ...permintaan, from: dari, blockTag: receipt.blockNumber });
-  } catch (galat: any) {
-    const data = galat.data ?? galat.info?.error?.data ?? galat.error?.data;
-    const isi = typeof data === "string" ? antarmuka.parseError(data) : null;
-    if (isi !== null) return `${isi.name}(${isi.args.join(", ")})`;
-    return data ?? String(galat.shortMessage ?? galat.message);
+  let pesan = "panggilan ulang berhasil";
+  // Simpul RPC bisa belum mengenal blok terbaru, jadi galat tanpa data revert dicoba lagi.
+  for (let percobaan = 0; percobaan < 5; percobaan++) {
+    try {
+      await provider.call({ ...permintaan, from: dari, blockTag: receipt.blockNumber });
+      break;
+    } catch (galat: any) {
+      const data = galat.data ?? galat.info?.error?.data ?? galat.error?.data;
+      if (typeof data === "string" && data !== "0x") {
+        const isi = antarmuka.parseError(data);
+        return isi === null ? data : `${isi.name}(${isi.args.join(", ")})`;
+      }
+      pesan = String(galat.shortMessage ?? galat.message);
+      await jeda(1_000);
+    }
   }
-  return "tidak terbaca: panggilan ulang berhasil";
+  return `tidak terbaca: ${pesan}`;
 }

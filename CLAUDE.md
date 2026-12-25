@@ -14,6 +14,13 @@ Semua dijalankan dari `kontrak/`.
 | `npx hardhat build` | Kompilasi |
 | `npx hardhat test` | Semua tes, U01 sampai U53 |
 | `npx hardhat test --grep U44` | Satu kasus uji |
+| `SEED=7 npx hardhat test --grep U48` | Urutan acak dengan seed lain (Bash) |
+| `node scripts/laporan.ts` | Tes, gas, dan cakupan ke `data/laporan/<commit>/`. Commit dulu |
+| `npx hardhat run scripts/proyek-normal.ts` | Satu proyek normal di memori, tanpa node |
+| `npx hardhat node` | Node lokal untuk cadangan demo |
+| `npx hardhat run scripts/deploy.ts --network localhost` | Deploy; ganti `sepolia` untuk testnet |
+| `npx hardhat run scripts/proyek-normal.ts --network localhost` | Satu proyek normal dan satu transaksi ditolak |
+| `npx hardhat verify etherscan --network sepolia <alamat>` | Verifikasi kode di Etherscan |
 
 ## Aturan kerja
 

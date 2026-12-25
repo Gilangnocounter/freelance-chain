@@ -7,3 +7,5 @@ kontrak/cache/
 kontrak/coverage/
 kontrak/types/
 .superpowers/
+deployments/31337.json
+data/receipt/31337-*
