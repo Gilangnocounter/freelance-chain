@@ -1,0 +1,14 @@
+{
+  "commit": "140328b62161162f9c6508b10ae71d2f803c188b",
+  "waktuMulai": "2026-12-25T11:22:09.042Z",
+  "waktuSelesai": "2026-12-25T11:22:39.799Z",
+  "versiNode": "v26.13.0",
+  "versiHardhat": "3.25.0",
+  "versiSolc": "0.8.28",
+  "versiOpenZeppelin": "5.6.1",
+  "hardfork": [
+    "osaka",
+    "amsterdam"
+  ],
+  "label": "data simulasi"
+}

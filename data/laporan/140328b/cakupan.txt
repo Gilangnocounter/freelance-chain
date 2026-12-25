@@ -1,0 +1,472 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  buatProyek
+    ✔ U01 membuat proyek dengan nilai baku (80ms)
+    ✔ U02 menolak setoran 0
+    ✔ U03 menolak freelancer beralamat 0
+    ✔ U03 menolak freelancer beralamat kontrak ini
+    ✔ U03 menolak penengah beralamat 0
+    ✔ U03 menolak penengah beralamat kontrak ini
+    ✔ U04 menolak klien yang juga freelancer
+    ✔ U04 menolak klien yang juga penengah
+    ✔ U04 menolak freelancer yang juga penengah
+    ✔ U05 menolak tenggat yang sama dengan waktu blok
+    ✔ U05 menolak tenggat 365 hari + 1 detik
+    ✔ U05 menerima tenggat tepat 365 hari
+    ✔ U06 menolak masaTinjau 2 menit - 1 detik
+    ✔ U06 menolak masaTinjau 30 hari + 1 detik
+    ✔ U06 menerima masaTinjau tepat 2 menit
+    ✔ U06 menerima masaTinjau tepat 30 hari
+    ✔ U06 menolak masaPutusan 2 menit - 1 detik
+    ✔ U06 menolak masaPutusan 30 hari + 1 detik
+    ✔ U06 menerima masaPutusan tepat 2 menit
+    ✔ U06 menerima masaPutusan tepat 30 hari
+    ✔ U07 menolak hash deskripsi kosong
+    ✔ U08 menolak ETH yang dikirim langsung
+    ✔ U08 menolak fungsi yang tidak ada
+
+  terimaPeranPenengah
+    ✔ U09 penengah menerima peran
+    ✔ U10 menolak klien sebagai penengah
+    ✔ U10 menolak freelancer sebagai penengah
+    ✔ U10 menolak orangLain sebagai penengah
+    ✔ U10 menolak penengah yang menerima dua kali
+
+  setujuiSyarat
+    ✔ U11 freelancer menyetujui syarat
+    ✔ U12 menolak klien yang menyetujui syarat
+    ✔ U12 menolak penengah yang menyetujui syarat
+    ✔ U12 menolak orangLain yang menyetujui syarat
+    ✔ U13 menolak persetujuan sebelum penengah siap
+    ✔ U14 menerima persetujuan satu detik sebelum tenggat
+    ✔ U14 menolak persetujuan tepat pada tenggat
+
+  batalkanProyek
+    ✔ U15 klien membatalkan sebelum penengah siap
+    ✔ U15 klien membatalkan sesudah penengah siap
+    ✔ U15 klien membatalkan setelah tenggat
+    ✔ U16 menolak freelancer yang membatalkan
+    ✔ U16 menolak penengah yang membatalkan
+    ✔ U16 menolak orangLain yang membatalkan
+    ✔ U17 menolak pembatalan setelah syarat disetujui
+
+  serahkanHasil
+    ✔ U18 freelancer menyerahkan hasil
+    ✔ U19 menolak klien yang menyerahkan hasil
+    ✔ U19 menolak penengah yang menyerahkan hasil
+    ✔ U19 menolak orangLain yang menyerahkan hasil
+    ✔ U19 menolak hash hasil kosong
+    ✔ U20 menerima penyerahan satu detik sebelum tenggat, masa tinjau tetap penuh
+    ✔ U20 menolak penyerahan tepat pada tenggat
+    ✔ U21 menyerahkan ulang sebelum tenggat mengganti hash dan mengulang masa tinjau
+    ✔ U21 menolak penyerahan ulang setelah tenggat
+
+  setujuiHasil
+    ✔ U22 klien menyetujui hasil, ETH belum keluar dari kontrak
+    ✔ U23 menolak freelancer yang menyetujui hasil
+    ✔ U23 menolak penengah yang menyetujui hasil
+    ✔ U23 menolak orangLain yang menyetujui hasil
+    ✔ U24 menolak hash lama setelah freelancer menyerahkan ulang
+    ✔ U25 klien menyetujui setelah masa tinjau habis
+
+  klaimSetelahTinjau
+    ✔ U26 freelancer mengklaim tepat pada batasTinjau
+    ✔ U27 menolak klaim satu detik sebelum batasTinjau
+    ✔ U27 menolak klien yang mengklaim
+    ✔ U27 menolak penengah yang mengklaim
+    ✔ U27 menolak orangLain yang mengklaim
+
+  klaimSetelahTenggat
+    ✔ U28 klien mengklaim tepat pada tenggat
+    ✔ U29 menolak klaim satu detik sebelum tenggat
+    ✔ U29 menolak freelancer yang mengklaim
+    ✔ U29 menolak penengah yang mengklaim
+    ✔ U29 menolak orangLain yang mengklaim
+    ✔ U29 menolak klaim kalau hasil sudah diserahkan lalu tenggat lewat
+
+  ajukanSengketa
+    ✔ U30 klien bersengketa satu detik sebelum batasTinjau
+    ✔ U31 menolak sengketa tepat pada batasTinjau
+    ✔ U31 menolak freelancer yang bersengketa
+    ✔ U31 menolak penengah yang bersengketa
+    ✔ U31 menolak orangLain yang bersengketa
+    ✔ U31 menolak sengketa kedua
+    ✔ U21 menolak penyerahan ulang saat sengketa
+    ✔ U25 klien menyetujui hasil saat sengketa
+
+  putuskanSengketa
+    ✔ U32 penengah memutus 0 untuk freelancer
+    ✔ U32 penengah memutus sebagian untuk freelancer
+    ✔ U32 penengah memutus seluruh nilai untuk freelancer
+    ✔ U33 menolak bagian melebihi nilai 1 wei
+    ✔ U34 menolak klien yang memutus
+    ✔ U34 menolak freelancer yang memutus
+    ✔ U34 menolak orangLain yang memutus
+    ✔ U34 menolak penengah proyek lain
+    ✔ U35 menolak putusan pada status Dibuat
+    ✔ U35 menolak putusan pada status Berjalan
+    ✔ U35 menolak putusan pada status Diserahkan
+    ✔ U35 menolak putusan pada status Selesai
+    ✔ U35 menolak putusan pada status Dibatalkan
+    ✔ U35 menolak putusan pada status Dikembalikan
+    ✔ U35 menolak putusan pada status Diputus
+    ✔ U35 menolak putusan pada status DibagiRata
+    ✔ U36 menerima putusan satu detik sebelum batasPutusan
+    ✔ U36 menolak putusan tepat pada batasPutusan
+
+  bagiRataSengketa
+    ✔ U37 orang lain membagi rata 101 wei tepat pada batasPutusan
+    ✔ U38 menolak pembagian rata satu detik sebelum batasPutusan
+
+  tarikSaldo
+    ✔ U39 menarik hak dari satu proyek
+    ✔ U39 menarik hak dari dua proyek sekaligus
+    ✔ U40 menolak penarikan tanpa hak
+    ✔ U40 menolak penarikan kedua
+    ✔ U41 klien yang menolak ETH tidak mengunci hak freelancer (55ms)
+    ✔ U41 klien yang menghabiskan gas tidak mengunci hak freelancer
+    ✔ U42 menggagalkan penarikan kalau error pemanggilan ulang diteruskan
+    ✔ U42 mengeluarkan dana tepat satu kali kalau error pemanggilan ulang ditangkap
+    ✔ U49 ETH yang dipaksa masuk tidak mengubah hak siapa pun
+
+  proyek yang tidak ada
+    ✔ U43 terimaPeranPenengah menolak ID 0
+    ✔ U43 setujuiSyarat menolak ID 0
+    ✔ U43 batalkanProyek menolak ID 0
+    ✔ U43 serahkanHasil menolak ID 0
+    ✔ U43 setujuiHasil menolak ID 0
+    ✔ U43 klaimSetelahTinjau menolak ID 0
+    ✔ U43 klaimSetelahTenggat menolak ID 0
+    ✔ U43 ajukanSengketa menolak ID 0
+    ✔ U43 putuskanSengketa menolak ID 0
+    ✔ U43 bagiRataSengketa menolak ID 0
+    ✔ U43 ambilProyek menolak ID 0
+    ✔ U43 terimaPeranPenengah menolak ID yang belum ada
+    ✔ U43 setujuiSyarat menolak ID yang belum ada
+    ✔ U43 batalkanProyek menolak ID yang belum ada
+    ✔ U43 serahkanHasil menolak ID yang belum ada
+    ✔ U43 setujuiHasil menolak ID yang belum ada
+    ✔ U43 klaimSetelahTinjau menolak ID yang belum ada
+    ✔ U43 klaimSetelahTenggat menolak ID yang belum ada
+    ✔ U43 ajukanSengketa menolak ID yang belum ada
+    ✔ U43 putuskanSengketa menolak ID yang belum ada
+    ✔ U43 bagiRataSengketa menolak ID yang belum ada
+    ✔ U43 ambilProyek menolak ID yang belum ada
+
+  matriks 10 fungsi x 9 status
+    ✔ U44 terimaPeranPenengah pada Dibuat: berhasil
+    ✔ U44 terimaPeranPenengah pada Berjalan: ditolak
+    ✔ U44 terimaPeranPenengah pada Diserahkan: ditolak
+    ✔ U44 terimaPeranPenengah pada Disengketakan: ditolak
+    ✔ U44 terimaPeranPenengah pada Selesai: ditolak
+    ✔ U44 terimaPeranPenengah pada Dibatalkan: ditolak
+    ✔ U44 terimaPeranPenengah pada Dikembalikan: ditolak
+    ✔ U44 terimaPeranPenengah pada Diputus: ditolak
+    ✔ U44 terimaPeranPenengah pada DibagiRata: ditolak
+    ✔ U44 setujuiSyarat pada Dibuat: berhasil
+    ✔ U44 setujuiSyarat pada Berjalan: ditolak
+    ✔ U44 setujuiSyarat pada Diserahkan: ditolak
+    ✔ U44 setujuiSyarat pada Disengketakan: ditolak
+    ✔ U44 setujuiSyarat pada Selesai: ditolak
+    ✔ U44 setujuiSyarat pada Dibatalkan: ditolak
+    ✔ U44 setujuiSyarat pada Dikembalikan: ditolak
+    ✔ U44 setujuiSyarat pada Diputus: ditolak
+    ✔ U44 setujuiSyarat pada DibagiRata: ditolak
+    ✔ U44 batalkanProyek pada Dibuat: berhasil
+    ✔ U44 batalkanProyek pada Berjalan: ditolak
+    ✔ U44 batalkanProyek pada Diserahkan: ditolak
+    ✔ U44 batalkanProyek pada Disengketakan: ditolak
+    ✔ U44 batalkanProyek pada Selesai: ditolak
+    ✔ U44 batalkanProyek pada Dibatalkan: ditolak
+    ✔ U44 batalkanProyek pada Dikembalikan: ditolak
+    ✔ U44 batalkanProyek pada Diputus: ditolak
+    ✔ U44 batalkanProyek pada DibagiRata: ditolak
+    ✔ U44 serahkanHasil pada Dibuat: ditolak
+    ✔ U44 serahkanHasil pada Berjalan: berhasil
+    ✔ U44 serahkanHasil pada Diserahkan: berhasil
+    ✔ U44 serahkanHasil pada Disengketakan: ditolak
+    ✔ U44 serahkanHasil pada Selesai: ditolak
+    ✔ U44 serahkanHasil pada Dibatalkan: ditolak
+    ✔ U44 serahkanHasil pada Dikembalikan: ditolak
+    ✔ U44 serahkanHasil pada Diputus: ditolak
+    ✔ U44 serahkanHasil pada DibagiRata: ditolak
+    ✔ U44 setujuiHasil pada Dibuat: ditolak
+    ✔ U44 setujuiHasil pada Berjalan: ditolak
+    ✔ U44 setujuiHasil pada Diserahkan: berhasil
+    ✔ U44 setujuiHasil pada Disengketakan: berhasil
+    ✔ U44 setujuiHasil pada Selesai: ditolak
+    ✔ U44 setujuiHasil pada Dibatalkan: ditolak
+    ✔ U44 setujuiHasil pada Dikembalikan: ditolak
+    ✔ U44 setujuiHasil pada Diputus: ditolak
+    ✔ U44 setujuiHasil pada DibagiRata: ditolak
+    ✔ U44 klaimSetelahTinjau pada Dibuat: ditolak
+    ✔ U44 klaimSetelahTinjau pada Berjalan: ditolak
+    ✔ U44 klaimSetelahTinjau pada Diserahkan: berhasil
+    ✔ U44 klaimSetelahTinjau pada Disengketakan: ditolak
+    ✔ U44 klaimSetelahTinjau pada Selesai: ditolak
+    ✔ U44 klaimSetelahTinjau pada Dibatalkan: ditolak
+    ✔ U44 klaimSetelahTinjau pada Dikembalikan: ditolak
+    ✔ U44 klaimSetelahTinjau pada Diputus: ditolak
+    ✔ U44 klaimSetelahTinjau pada DibagiRata: ditolak
+    ✔ U44 klaimSetelahTenggat pada Dibuat: ditolak
+    ✔ U44 klaimSetelahTenggat pada Berjalan: berhasil
+    ✔ U44 klaimSetelahTenggat pada Diserahkan: ditolak
+    ✔ U44 klaimSetelahTenggat pada Disengketakan: ditolak
+    ✔ U44 klaimSetelahTenggat pada Selesai: ditolak
+    ✔ U44 klaimSetelahTenggat pada Dibatalkan: ditolak
+    ✔ U44 klaimSetelahTenggat pada Dikembalikan: ditolak
+    ✔ U44 klaimSetelahTenggat pada Diputus: ditolak
+    ✔ U44 klaimSetelahTenggat pada DibagiRata: ditolak
+    ✔ U44 ajukanSengketa pada Dibuat: ditolak
+    ✔ U44 ajukanSengketa pada Berjalan: ditolak
+    ✔ U44 ajukanSengketa pada Diserahkan: berhasil
+    ✔ U44 ajukanSengketa pada Disengketakan: ditolak
+    ✔ U44 ajukanSengketa pada Selesai: ditolak
+    ✔ U44 ajukanSengketa pada Dibatalkan: ditolak
+    ✔ U44 ajukanSengketa pada Dikembalikan: ditolak
+    ✔ U44 ajukanSengketa pada Diputus: ditolak
+    ✔ U44 ajukanSengketa pada DibagiRata: ditolak
+    ✔ U44 putuskanSengketa pada Dibuat: ditolak
+    ✔ U44 putuskanSengketa pada Berjalan: ditolak
+    ✔ U44 putuskanSengketa pada Diserahkan: ditolak
+    ✔ U44 putuskanSengketa pada Disengketakan: berhasil
+    ✔ U44 putuskanSengketa pada Selesai: ditolak
+    ✔ U44 putuskanSengketa pada Dibatalkan: ditolak
+    ✔ U44 putuskanSengketa pada Dikembalikan: ditolak
+    ✔ U44 putuskanSengketa pada Diputus: ditolak
+    ✔ U44 putuskanSengketa pada DibagiRata: ditolak
+    ✔ U44 bagiRataSengketa pada Dibuat: ditolak
+    ✔ U44 bagiRataSengketa pada Berjalan: ditolak
+    ✔ U44 bagiRataSengketa pada Diserahkan: ditolak
+    ✔ U44 bagiRataSengketa pada Disengketakan: berhasil
+    ✔ U44 bagiRataSengketa pada Selesai: ditolak
+    ✔ U44 bagiRataSengketa pada Dibatalkan: ditolak
+    ✔ U44 bagiRataSengketa pada Dikembalikan: ditolak
+    ✔ U44 bagiRataSengketa pada Diputus: ditolak
+    ✔ U44 bagiRataSengketa pada DibagiRata: ditolak
+    ✔ U44 jumlah: 12 berhasil, 78 ditolak StatusTidakSesuai
+
+  matriks peran
+    ✔ U45 terimaPeranPenengah oleh klien: ditolak
+    ✔ U45 terimaPeranPenengah oleh freelancer: ditolak
+    ✔ U45 terimaPeranPenengah oleh penengah: boleh
+    ✔ U45 terimaPeranPenengah oleh orangLain: ditolak
+    ✔ U45 terimaPeranPenengah oleh deployer: ditolak
+    ✔ U45 setujuiSyarat oleh klien: ditolak
+    ✔ U45 setujuiSyarat oleh freelancer: boleh
+    ✔ U45 setujuiSyarat oleh penengah: ditolak
+    ✔ U45 setujuiSyarat oleh orangLain: ditolak
+    ✔ U45 setujuiSyarat oleh deployer: ditolak
+    ✔ U45 batalkanProyek oleh klien: boleh
+    ✔ U45 batalkanProyek oleh freelancer: ditolak
+    ✔ U45 batalkanProyek oleh penengah: ditolak
+    ✔ U45 batalkanProyek oleh orangLain: ditolak
+    ✔ U45 batalkanProyek oleh deployer: ditolak
+    ✔ U45 serahkanHasil oleh klien: ditolak
+    ✔ U45 serahkanHasil oleh freelancer: boleh
+    ✔ U45 serahkanHasil oleh penengah: ditolak
+    ✔ U45 serahkanHasil oleh orangLain: ditolak
+    ✔ U45 serahkanHasil oleh deployer: ditolak
+    ✔ U45 setujuiHasil oleh klien: boleh
+    ✔ U45 setujuiHasil oleh freelancer: ditolak
+    ✔ U45 setujuiHasil oleh penengah: ditolak
+    ✔ U45 setujuiHasil oleh orangLain: ditolak
+    ✔ U45 setujuiHasil oleh deployer: ditolak
+    ✔ U45 klaimSetelahTinjau oleh klien: ditolak
+    ✔ U45 klaimSetelahTinjau oleh freelancer: boleh
+    ✔ U45 klaimSetelahTinjau oleh penengah: ditolak
+    ✔ U45 klaimSetelahTinjau oleh orangLain: ditolak
+    ✔ U45 klaimSetelahTinjau oleh deployer: ditolak
+    ✔ U45 klaimSetelahTenggat oleh klien: boleh
+    ✔ U45 klaimSetelahTenggat oleh freelancer: ditolak
+    ✔ U45 klaimSetelahTenggat oleh penengah: ditolak
+    ✔ U45 klaimSetelahTenggat oleh orangLain: ditolak
+    ✔ U45 klaimSetelahTenggat oleh deployer: ditolak
+    ✔ U45 ajukanSengketa oleh klien: boleh
+    ✔ U45 ajukanSengketa oleh freelancer: ditolak
+    ✔ U45 ajukanSengketa oleh penengah: ditolak
+    ✔ U45 ajukanSengketa oleh orangLain: ditolak
+    ✔ U45 ajukanSengketa oleh deployer: ditolak
+    ✔ U45 putuskanSengketa oleh klien: ditolak
+    ✔ U45 putuskanSengketa oleh freelancer: ditolak
+    ✔ U45 putuskanSengketa oleh penengah: boleh
+    ✔ U45 putuskanSengketa oleh orangLain: ditolak
+    ✔ U45 putuskanSengketa oleh deployer: ditolak
+    ✔ U45 bagiRataSengketa oleh klien: boleh
+    ✔ U45 bagiRataSengketa oleh freelancer: boleh
+    ✔ U45 bagiRataSengketa oleh penengah: boleh
+    ✔ U45 bagiRataSengketa oleh orangLain: boleh
+    ✔ U45 bagiRataSengketa oleh deployer: boleh
+    ✔ U45 buatProyek dan tarikSaldo oleh klien: boleh
+    ✔ U45 fungsi baca oleh klien: boleh
+    ✔ U45 buatProyek dan tarikSaldo oleh freelancer: boleh
+    ✔ U45 fungsi baca oleh freelancer: boleh
+    ✔ U45 buatProyek dan tarikSaldo oleh penengah: boleh
+    ✔ U45 fungsi baca oleh penengah: boleh
+    ✔ U45 buatProyek dan tarikSaldo oleh orangLain: boleh
+    ✔ U45 fungsi baca oleh orangLain: boleh
+    ✔ U45 buatProyek dan tarikSaldo oleh deployer: boleh
+    ✔ U45 fungsi baca oleh deployer: boleh
+
+  urutan pemeriksaan
+    ✔ U46 terimaPeranPenengah: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 setujuiSyarat: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 batalkanProyek: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 serahkanHasil: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 setujuiHasil: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 klaimSetelahTinjau: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 klaimSetelahTenggat: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 ajukanSengketa: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 putuskanSengketa: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 bagiRataSengketa: ProyekTidakAda mendahului pemeriksaan berikutnya
+    ✔ U46 terimaPeranPenengah: BukanPenengah mendahului StatusTidakSesuai
+    ✔ U46 setujuiSyarat: BukanFreelancer mendahului StatusTidakSesuai
+    ✔ U46 batalkanProyek: BukanKlien mendahului StatusTidakSesuai
+    ✔ U46 serahkanHasil: BukanFreelancer mendahului StatusTidakSesuai
+    ✔ U46 setujuiHasil: BukanKlien mendahului StatusTidakSesuai
+    ✔ U46 klaimSetelahTinjau: BukanFreelancer mendahului StatusTidakSesuai
+    ✔ U46 klaimSetelahTenggat: BukanKlien mendahului StatusTidakSesuai
+    ✔ U46 ajukanSengketa: BukanKlien mendahului StatusTidakSesuai
+    ✔ U46 putuskanSengketa: BukanPenengah mendahului StatusTidakSesuai
+    ✔ U46 terimaPeranPenengah: StatusTidakSesuai mendahului PenengahSudahSiap
+    ✔ U46 setujuiSyarat: StatusTidakSesuai mendahului TenggatTerlewat
+    ✔ U46 setujuiSyarat: TenggatTerlewat mendahului PenengahBelumSiap
+    ✔ U46 serahkanHasil: StatusTidakSesuai mendahului TenggatTerlewat
+    ✔ U46 serahkanHasil: TenggatTerlewat mendahului HashKosong
+    ✔ U46 setujuiHasil: StatusTidakSesuai mendahului HashTidakCocok
+    ✔ U46 klaimSetelahTinjau: StatusTidakSesuai mendahului MasaTinjauBelumHabis
+    ✔ U46 klaimSetelahTenggat: StatusTidakSesuai mendahului TenggatBelumLewat
+    ✔ U46 ajukanSengketa: StatusTidakSesuai mendahului MasaTinjauHabis
+    ✔ U46 putuskanSengketa: StatusTidakSesuai mendahului MasaPutusanHabis
+    ✔ U46 putuskanSengketa: MasaPutusanHabis mendahului BagianMelebihiNilai
+    ✔ U46 bagiRataSengketa: StatusTidakSesuai mendahului MasaPutusanBelumHabis
+    ✔ U46 tarikSaldo: ReentrancyGuardReentrantCall mendahului SaldoKosong
+    ✔ U46 tarikSaldo: SaldoKosong mendahului TransferGagal
+    buatProyek
+      ✔ U46 buatProyek: NilaiNol mendahului AlamatTidakValid
+      ✔ U46 buatProyek: AlamatTidakValid mendahului PeranGanda
+      ✔ U46 buatProyek: PeranGanda mendahului TenggatTidakValid
+      ✔ U46 buatProyek: TenggatTidakValid mendahului MasaTidakValid
+      ✔ U46 buatProyek: MasaTidakValid mendahului HashKosong
+
+  dua proyek bersamaan
+    ✔ U47 proyek dengan pihak bertukar peran tidak saling memengaruhi (70ms)
+
+  batas perlindungan
+    ✔ U52 penengah bisa memutus 0 untuk freelancer walaupun hasilnya baik
+    ✔ U53 klien yang lalai tetap membayar penuh walaupun berkasnya asal-asalan
+
+  urutan acak
+{
+  "seed": 20261225,
+  "langkah": 1500,
+  "proyek": 191,
+  "hitung": {
+    "setujuiSyarat": {
+      "berhasil": 75,
+      "ditolak": 270
+    },
+    "terimaPeranPenengah": {
+      "berhasil": 129,
+      "ditolak": 144
+    },
+    "batalkanProyek": {
+      "berhasil": 112,
+      "ditolak": 31
+    },
+    "serahkanHasil": {
+      "berhasil": 61,
+      "ditolak": 63
+    },
+    "setujuiHasil": {
+      "berhasil": 27,
+      "ditolak": 22
+    },
+    "klaimSetelahTinjau": {
+      "berhasil": 7,
+      "ditolak": 27
+    },
+    "klaimSetelahTenggat": {
+      "berhasil": 22,
+      "ditolak": 33
+    },
+    "ajukanSengketa": {
+      "berhasil": 25,
+      "ditolak": 47
+    },
+    "bagiRataSengketa": {
+      "berhasil": 5,
+      "ditolak": 26
+    },
+    "tarikSaldo": {
+      "berhasil": 80,
+      "ditolak": 65
+    },
+    "putuskanSengketa": {
+      "berhasil": 12,
+      "ditolak": 26
+    }
+  }
+}
+    ✔ U48 aturan akuntansi benar setelah setiap langkah (seed 20261225, 1500 langkah) (22108ms)
+
+  antarmuka kontrak
+    ✔ U50 ABI hanya memuat fungsi di 5.1, tanpa fungsi pemilik
+    ✔ U50 putuskanSengketa tidak punya parameter alamat
+    ✔ U50 event dan error persis 5.3 dan 5.4
+    ✔ U50 tanpa receive, fallback, dan constructor berparameter
+
+  transaksi yang ditolak
+    ✔ U51 masuk blok dengan status 0, tanpa log, dan alasannya terbaca (69ms)
+    ✔ U51 transaksi yang berhasil tidak punya alasan penolakan
+
+  skrip
+    ✔ U51 skrip hanya berjalan di chain 31337 dan 11155111
+    ✔ U51 skrip Sepolia menyebut nama kunci yang belum diisi tanpa menampilkan nilai kunci lain
+    ✔ U51 skrip Sepolia menolak satu kunci untuk dua peran
+    ✔ U51 skrip proyek normal selesai sampai tarikSaldo dengan satu transaksi ditolak (osaka) (175ms)
+    ✔ U51 skrip proyek normal selesai sampai tarikSaldo dengan satu transaksi ditolak (amsterdam) (152ms)
+
+  skrip saat RPC terganggu
+    ✔ U51 receipt tetap didapat walaupun pembacaannya galat beberapa kali (52ms)
+    ✔ U51 pengiriman yang tidak sampai diulang dengan transaksi yang sama (58ms)
+    ✔ U51 pengiriman yang sampai tetapi balasannya putus tidak membuat transaksi kedua
+    ✔ U51 nonce yang terlambat dari RPC tidak dipakai
+    ✔ U51 pengiriman yang gagal total menyebut hash transaksinya (147ms)
+    ✔ U51 deploy yang terputus dilanjutkan tanpa memasang kontrak kedua (430ms)
+    ✔ U51 proyek yang terputus di tengah dilanjutkan tanpa membuat proyek kedua (463ms)
+    ✔ U51 alasan penolakan yang tidak terbaca tidak menghentikan proyek (771ms)
+
+
+  339 passing (28s)
+
+
+339 passing (339 mocha)
+
+Saved html report to coverage\html
+╔═════════════════════════════════════════════════════════════════════════════════╗
+║                                 Coverage Report                                 ║
+╚═════════════════════════════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════╗
+║ File Coverage                                                                   ║
+╟────────────────────────────────────────┬────────┬─────────────┬─────────────────╢
+║ File Path                              │ Line % │ Statement % │ Uncovered Lines ║
+╟────────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ contracts\FreelanceChain.sol           │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PemaksaEth.sol           │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PenerimaMenolak.sol      │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PenerimaPenghabisGas.sol │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PenerusPanggilan.sol     │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PembacaSemua.sol         │ 100.00 │ 100.00      │ -               ║
+║ contracts\uji\PenerimaPanggilUlang.sol │ 100.00 │ 100.00      │ -               ║
+╟────────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ Total                                  │ 100.00 │ 100.00      │                 ║
+╚════════════════════════════════════════╧════════╧═════════════╧═════════════════╝
+
+
