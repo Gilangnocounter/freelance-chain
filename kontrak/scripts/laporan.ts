@@ -1,7 +1,7 @@
 // Jalankan: node scripts/laporan.ts
 // Menyimpan hasil tes, cakupan, dan gas di data/laporan/<commit>/. Kode kontrak harus sudah di-commit.
 import { exec, execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -24,18 +24,27 @@ async function hardhat(isi: string, env: NodeJS.ProcessEnv = {}) {
 }
 
 const waktuMulai = new Date().toISOString();
-rmSync(`${kontrak}cache/gas.json`, { force: true });
-// Gas dan cakupan diukur terpisah: instrumentasi cakupan menaikkan angka gas.
-const [tesDanGas, cakupan] = await Promise.all([
-  hardhat("test --gas-stats --gas-stats-json cache/gas.json"),
+const versi = (paket: string) => JSON.parse(readFileSync(`${kontrak}node_modules/${paket}/package.json`, "utf8")).version;
+const HARDFORK = ["osaka", "amsterdam"];
+for (const h of HARDFORK) rmSync(`${kontrak}cache/gas-${h}.json`, { force: true });
+
+// Dikompilasi sekali dulu supaya run paralel hanya membaca artifacts.
+await hardhat("build");
+// Gas diukur untuk dua aturan: osaka (bawaan Hardhat) dan amsterdam (dipakai Sepolia, masih percobaan di Hardhat).
+// Cakupan diukur terpisah karena instrumentasinya menaikkan angka gas.
+const [cakupan, ...tes] = await Promise.all([
   hardhat("test --coverage", { RUANG_BUILD: "cakupan" }),
+  ...HARDFORK.map((h) => hardhat(`test --no-compile --gas-stats --gas-stats-json cache/gas-${h}.json`, { HARDFORK: h })),
 ]);
-writeFileSync(`${tujuan}tes-dan-gas.txt`, tesDanGas);
 writeFileSync(`${tujuan}cakupan.txt`, cakupan);
-copyFileSync(`${kontrak}cache/gas.json`, `${tujuan}gas.json`);
 copyFileSync(`${kontrak}coverage/lcov.info`, `${tujuan}lcov.info`);
+HARDFORK.forEach((h, i) => {
+  writeFileSync(`${tujuan}tes-dan-gas-${h}.txt`, tes[i]);
+  copyFileSync(`${kontrak}cache/gas-${h}.json`, `${tujuan}gas-${h}.json`);
+});
 writeFileSync(`${tujuan}meta.json`, JSON.stringify({
   commit, waktuMulai, waktuSelesai: new Date().toISOString(), versiNode: process.version,
-  versiHardhat: "3.25.0", versiSolc: "0.8.28", label: "data simulasi",
+  versiHardhat: versi("hardhat"), versiSolc: "0.8.28", versiOpenZeppelin: versi("@openzeppelin/contracts"),
+  hardfork: HARDFORK, label: "data simulasi",
 }, null, 2) + "\n");
 console.log(`Tersimpan di ${tujuan}`);

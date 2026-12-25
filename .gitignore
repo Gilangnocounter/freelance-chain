@@ -9,3 +9,4 @@ kontrak/types/
 .superpowers/
 deployments/31337.json
 data/receipt/31337-*
+deployments/*.tertunda.json

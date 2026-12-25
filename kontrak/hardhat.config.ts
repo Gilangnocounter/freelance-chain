@@ -21,6 +21,8 @@ export default defineConfig({
     },
   },
   networks: {
+    // Sepolia sudah memakai Glamsterdam. Aturan yang sama di sini: HARDFORK=amsterdam (masih percobaan di Hardhat 3.25).
+    default: { type: "edr-simulated", hardfork: process.env.HARDFORK ?? "osaka" },
     sepolia: {
       type: "http",
       chainType: "l1",

@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Provider, TransactionReceipt, TransactionRequest } from "ethers";
-import { ContractFactory, HDNodeWallet, Interface, Wallet, hexlify, id, keccak256, parseEther, randomBytes, toUtf8Bytes } from "ethers";
+import type { Provider, TransactionReceipt } from "ethers";
+import { ContractFactory, HDNodeWallet, Interface, Wallet, getCreateAddress, hexlify, id, keccak256, parseEther, randomBytes, toUtf8Bytes } from "ethers";
 import { artifacts } from "hardhat";
-import { kirim } from "./kirim.js";
+import { type HasilKirim, type Opsi, kirim, siarkan, ulangi } from "./kirim.js";
 
 export const HARDHAT = 31_337;
 export const SEPOLIA = 11_155_111;
@@ -20,7 +20,14 @@ const KUNCI = {
 export type NamaPeran = keyof typeof KUNCI;
 export type Dompet = Record<NamaPeran, Wallet | HDNodeWallet>;
 export type Transaksi = {
-  fungsi: string; pemanggil: NamaPeran; hash: string; alasan: string | null; receipt: Record<string, unknown>;
+  fungsi: string; pemanggil: NamaPeran; hash: string; alasan: string | null;
+  /** Hanya ada selama receipt belum didapat, untuk melanjutkan. */
+  mentah?: string;
+  receipt: ReturnType<typeof ringkasReceipt> | null;
+};
+export type Keadaan = {
+  selesai: boolean; gagal?: string; idProyek: string | null; deskripsi: string; berkasHasil: string; hashHasil: string;
+  syarat: unknown[]; transaksi: Transaksi[];
 };
 
 const akar = fileURLToPath(new URL("../../", import.meta.url));
@@ -51,35 +58,104 @@ export function bacaDompet(chainId: number, provider: Provider, env: NodeJS.Proc
   return dompet;
 }
 
-export async function pasangKontrak(dompet: Dompet) {
+/**
+ * Pasang kontrak. Dengan `berkasTertunda`, transaksi yang sudah ditandatangani disimpan sebelum dikirim,
+ * dan pemanggilan berikutnya melanjutkan transaksi itu, bukan memasang kontrak kedua.
+ */
+export async function pasangKontrak(dompet: Dompet, { berkasTertunda, ...opsi }: Opsi & { berkasTertunda?: string } = {}) {
   const { abi, bytecode } = await artifacts.readArtifact("FreelanceChain");
-  const { data } = await new ContractFactory(abi as any, bytecode).getDeployTransaction();
-  const { hash, receipt, alasan } = await kirim(dompet.deployer, { data }, new Interface(abi as any));
-  if (receipt.status !== 1) throw new Error(`Deploy gagal: ${alasan}`);
-  return { alamat: receipt.contractAddress!, blokDeploy: receipt.blockNumber, hash, receipt: ringkasReceipt(receipt) };
+  const antarmuka = new Interface(abi as any);
+  const tertunda = berkasTertunda === undefined ? null : bacaJson(berkasTertunda);
+
+  let hasil: HasilKirim;
+  if (tertunda !== null) {
+    hasil = await siarkan(dompet.deployer.provider!, tertunda.mentah, antarmuka, opsi);
+  } else {
+    const { data } = await new ContractFactory(abi as any, bytecode).getDeployTransaction();
+    hasil = await kirim(dompet.deployer, { data }, antarmuka, {
+      ...opsi,
+      saatDitandatangani: ({ hash, mentah, dari, nonce }) => {
+        const alamatPerkiraan = getCreateAddress({ from: dari, nonce });
+        if (berkasTertunda !== undefined) simpanJson(berkasTertunda, { hash, alamatPerkiraan, mentah, ...bacaCommit() });
+      },
+    });
+  }
+  const { hash, receipt, alasan } = hasil;
+  if (receipt.status !== 1) throw new Error(`Deploy ${hash} gagal: ${alasan}`);
+  return {
+    alamat: receipt.contractAddress!, blokDeploy: receipt.blockNumber, hash, receipt: ringkasReceipt(receipt),
+    commit: (tertunda ?? bacaCommit()) as { commit: string; bersih: boolean },
+  };
 }
+
+type Langkah = { fungsi: string; pemanggil: NamaPeran; isi: (k: Keadaan) => unknown[]; nilai?: bigint; tolak?: string };
+
+/** `idProyek` baru diketahui setelah langkah pertama, jadi argumen dihitung saat langkahnya berjalan. */
+const LANGKAH: Langkah[] = [
+  { fungsi: "buatProyek", pemanggil: "klien", isi: (k) => k.syarat, nilai: parseEther("0.01") },
+  { fungsi: "terimaPeranPenengah", pemanggil: "penengah", isi: (k) => [k.idProyek] },
+  { fungsi: "setujuiSyarat", pemanggil: "freelancer", isi: (k) => [k.idProyek] },
+  { fungsi: "serahkanHasil", pemanggil: "freelancer", isi: (k) => [k.idProyek, k.hashHasil] },
+  { fungsi: "setujuiHasil", pemanggil: "freelancer", isi: (k) => [k.idProyek, k.hashHasil], tolak: "BukanKlien()" },
+  { fungsi: "setujuiHasil", pemanggil: "klien", isi: (k) => [k.idProyek, k.hashHasil] },
+  { fungsi: "tarikSaldo", pemanggil: "freelancer", isi: () => [] },
+];
+
+/** Diukur dengan aturan Glamsterdam: yang termahal, buatProyek, memakai sekitar 690.000. */
+const BATAS_GAS = 1_000_000n;
 
 /**
  * Satu proyek jalur normal dengan nilai uji demo Sepolia: 0,01 ETH, tenggat 10 menit, masa 3 menit.
  * Sebelum klien menyetujui, freelancer mencoba menyetujui hasilnya sendiri dan ditolak.
+ * `simpan` dipanggil setiap kali keadaan berubah, termasuk sebelum transaksi dikirim. Keadaan yang belum
+ * selesai bisa diberikan lagi lewat `lanjutkan`.
  */
 export async function jalankanProyekNormal(
-  alamat: string, dompet: Dompet, catat: (transaksi: Transaksi[]) => void = () => {},
-) {
+  alamat: string, dompet: Dompet,
+  { simpan = () => {}, lanjutkan, ...opsi }: Opsi & { simpan?: (k: Keadaan) => void; lanjutkan?: Keadaan } = {},
+): Promise<Keadaan> {
   const antarmuka = new Interface((await artifacts.readArtifact("FreelanceChain")).abi as any);
-  const transaksi: Transaksi[] = [];
+  const provider = dompet.klien.provider!;
+  const k = lanjutkan ?? (await keadaanBaru(provider, dompet, opsi));
+  simpan(k);
 
-  const jalankan = async (pemanggil: NamaPeran, fungsi: string, isi: unknown[], tolak: string | null = null, value = 0n) => {
-    const permintaan: TransactionRequest = {
-      to: alamat, data: antarmuka.encodeFunctionData(fungsi, isi), value, gasLimit: 300_000n,
-    };
-    const { hash, receipt, alasan } = await kirim(dompet[pemanggil], permintaan, antarmuka);
-    transaksi.push({ fungsi, pemanggil, hash, alasan, receipt: ringkasReceipt(receipt) });
-    catat(transaksi);
-    if (alasan !== tolak) throw new Error(`${fungsi} oleh ${pemanggil}: diharapkan ${tolak ?? "berhasil"}, hasilnya ${alasan ?? "berhasil"}`);
-    return receipt;
-  };
+  for (const [i, { fungsi, pemanggil, isi, nilai = 0n, tolak }] of LANGKAH.entries()) {
+    if (k.transaksi[i]?.receipt) continue;
+    const tertunda = k.transaksi[i]?.mentah;
+    const { receipt, alasan } = tertunda
+      ? await siarkan(provider, tertunda, antarmuka, opsi)
+      : await kirim(
+        dompet[pemanggil],
+        { to: alamat, data: antarmuka.encodeFunctionData(fungsi, isi(k)), value: nilai, gasLimit: BATAS_GAS },
+        antarmuka,
+        {
+          ...opsi,
+          saatDitandatangani: ({ hash, mentah }) => {
+            k.transaksi[i] = { fungsi, pemanggil, hash, alasan: null, mentah, receipt: null };
+            simpan(k);
+          },
+        },
+      );
+    const { mentah: _, ...tercatat } = k.transaksi[i];
+    k.transaksi[i] = { ...tercatat, alasan, receipt: ringkasReceipt(receipt) };
 
+    // Yang menentukan adalah status di receipt. Alasan yang tidak terbaca hanya dicatat.
+    const sesuai = tolak === undefined
+      ? receipt.status === 1
+      : receipt.status === 0 && (alasan === tolak || alasan!.startsWith("tidak terbaca"));
+    if (!sesuai) {
+      k.gagal = `${fungsi} oleh ${pemanggil}: diharapkan ${tolak ?? "berhasil"}, hasilnya ${alasan ?? "berhasil"}`;
+      simpan(k);
+      throw new Error(k.gagal);
+    }
+    if (fungsi === "buatProyek") k.idProyek = cariId(receipt, alamat, antarmuka);
+    k.selesai = i === LANGKAH.length - 1;
+    simpan(k);
+  }
+  return k;
+}
+
+async function keadaanBaru(provider: Provider, dompet: Dompet, opsi: Opsi): Promise<Keadaan> {
   // Kolom sudah urut abjad, jadi JSON.stringify menghasilkan JSON kanonik (bagian 4.3).
   const deskripsi = JSON.stringify({
     garam: hexlify(randomBytes(32)),
@@ -90,20 +166,19 @@ export async function jalankanProyekNormal(
     versi: 1,
   });
   const berkasHasil = "contoh berkas hasil, data simulasi";
-  const hashDeskripsi = id(deskripsi);
-  const hashHasil = keccak256(toUtf8Bytes(berkasHasil));
+  const kini = await ulangi(async () => (await provider.getBlock("latest"))!.timestamp, opsi);
+  return {
+    selesai: false, idProyek: null, deskripsi, berkasHasil, hashHasil: keccak256(toUtf8Bytes(berkasHasil)),
+    syarat: [dompet.freelancer.address, dompet.penengah.address, kini + 600, 180, 180, id(deskripsi)], transaksi: [],
+  };
+}
 
-  const kini = (await dompet.klien.provider!.getBlock("latest"))!.timestamp;
-  const dibuat = await jalankan("klien", "buatProyek",
-    [dompet.freelancer.address, dompet.penengah.address, kini + 600, 180, 180, hashDeskripsi], null, parseEther("0.01"));
-  const idProyek: bigint = antarmuka.parseLog(dibuat.logs[0])!.args.id;
-  await jalankan("penengah", "terimaPeranPenengah", [idProyek]);
-  await jalankan("freelancer", "setujuiSyarat", [idProyek]);
-  await jalankan("freelancer", "serahkanHasil", [idProyek, hashHasil]);
-  await jalankan("freelancer", "setujuiHasil", [idProyek, hashHasil], "BukanKlien()");
-  await jalankan("klien", "setujuiHasil", [idProyek, hashHasil]);
-  await jalankan("freelancer", "tarikSaldo", []);
-  return { idProyek, deskripsi, hashDeskripsi, berkasHasil, hashHasil, transaksi };
+/** Sejak Glamsterdam, log pertama transaksi yang membawa ETH berasal dari sistem, bukan dari kontrak. */
+function cariId(receipt: TransactionReceipt, alamat: string, antarmuka: Interface): string {
+  const log = receipt.logs.find((l) =>
+    l.address.toLowerCase() === alamat.toLowerCase() && l.topics[0] === antarmuka.getEvent("ProyekDibuat")!.topicHash);
+  if (log === undefined) throw new Error(`Event ProyekDibuat tidak ada di ${receipt.hash}`);
+  return antarmuka.parseLog(log)!.args.id.toString();
 }
 
 function ringkasReceipt(r: TransactionReceipt) {
