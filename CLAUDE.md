@@ -1,0 +1,35 @@
+# FreelanceChain
+
+Escrow proyek freelance di Ethereum: klien menyetor ETH, freelancer menyerahkan hash hasil, penengah hanya membagi dana saat sengketa. Tugas kuliah, data simulasi, testnet saja.
+
+Acuan tunggal: `docs/DESAIN-SISTEM.md` (terkunci). Keadaan terakhir: `docs/HANDOFF.md`. Baca keduanya sebelum mulai.
+
+## Perintah
+
+Semua dijalankan dari `kontrak/`.
+
+| Perintah | Guna |
+|---|---|
+| `npm ci` | Pasang dependensi sesuai lockfile |
+| `npx hardhat build` | Kompilasi |
+| `npx hardhat test` | Semua tes, U01 sampai U53 |
+| `npx hardhat test --grep U44` | Satu kasus uji |
+
+## Aturan kerja
+
+- Tulis tes, lihat gagal, tulis kode, lihat lolos, commit. Nama tes diawali ID kasus uji (`U01 ...`).
+- Satu fitur satu branch. `main` harus selalu lolos tes.
+- Tidak ada tes yang di-skip. Hasil tes dilaporkan apa adanya.
+- Nama fungsi, parameter, event, error, dan urutan pemeriksaan persis bagian 5 desain.
+- Kalau desain salah atau tidak bisa dikerjakan, jangan diubah diam-diam. Tulis di `docs/HANDOFF.md` dan bawa ke sesi P.
+- File di `data/hasil/` dan `deployments/` ditulis oleh skrip, tidak diedit dengan tangan.
+- Kode dan komentar berbahasa Indonesia.
+
+## Batasan
+
+- Solidity 0.8.28, Hardhat 3.25.0, hardhat-toolbox-mocha-ethers 4.0.0, OpenZeppelin 5.6.1 (hanya `ReentrancyGuard`), ethers 6.18.0. Versi dikunci di lockfile.
+- Tidak ada owner, pause, upgrade, `receive()`, ERC-20, marketplace, DAO, biaya penengah, atau mainnet.
+- ETH hanya boleh dikirim dari `tarikSaldo`.
+- Pemeriksaan kontrak ditulis `if (...) revert X();`, bukan `require`, supaya laporan cakupan memperlihatkan setiap cabang penolakan.
+- Private key dan API key hanya di `kontrak/.env`. Jangan minta, tampilkan, atau commit nilainya. Pemilik repo mengisinya sendiri dari `kontrak/.env.example`.
+- Skrip hanya boleh berjalan di chain 31337 dan 11155111.
