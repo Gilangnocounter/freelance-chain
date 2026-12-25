@@ -84,9 +84,9 @@ contract FreelanceChain is ReentrancyGuard {
     error HashTidakCocok(bytes32 tercatat);
     error BagianMelebihiNilai(uint256 bagian, uint256 nilai);
 
-    uint32 public constant MIN_MASA = 2 minutes;
-    uint32 public constant MAKS_MASA = 30 days;
-    uint40 public constant MAKS_TENGGAT = 365 days;
+    uint32 private constant MIN_MASA = 2 minutes;
+    uint32 private constant MAKS_MASA = 30 days;
+    uint40 private constant MAKS_TENGGAT = 365 days;
 
     uint256 public jumlahProyek;
     mapping(address => uint256) public saldoTarik;

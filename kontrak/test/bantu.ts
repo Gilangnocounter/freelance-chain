@@ -41,9 +41,9 @@ export async function waktuBlok(tx: { blockNumber: number | null; wait(): Promis
 }
 
 export async function pasang() {
-  const [klien, freelancer, penengah, orangLain, ...cadangan] = await ethers.getSigners();
-  const kontrak = (await ethers.deployContract("FreelanceChain")) as unknown as FreelanceChain;
-  return { kontrak, alamat: await kontrak.getAddress(), klien, freelancer, penengah, orangLain, cadangan };
+  const [klien, freelancer, penengah, orangLain, deployer, ...cadangan] = await ethers.getSigners();
+  const kontrak = (await ethers.deployContract("FreelanceChain", deployer)) as unknown as FreelanceChain;
+  return { kontrak, alamat: await kontrak.getAddress(), klien, freelancer, penengah, orangLain, deployer, cadangan };
 }
 
 /** Transaksi harus ditolak dengan error ini beserta isinya. */
