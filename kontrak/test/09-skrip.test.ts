@@ -44,7 +44,8 @@ describe("skrip", () => {
 
   // Sepolia memakai aturan Glamsterdam ("amsterdam") sejak 6 Oktober 2026: gas penyimpanan jauh lebih mahal,
   // dan setiap transfer ETH menambah log sistem sebelum log kontrak.
-  for (const hardfork of ["osaka", "amsterdam"]) {
+  // Kalau HARDFORK diisi, hanya aturan itu yang dipakai supaya statistik gas tidak tercampur.
+  for (const hardfork of process.env.HARDFORK ? [process.env.HARDFORK] : ["osaka", "amsterdam"]) {
     it(`U51 skrip proyek normal selesai sampai tarikSaldo dengan satu transaksi ditolak (${hardfork})`, async () => {
       const { ethers } = await network.create({ override: { hardfork } } as any);
       const provider = ethers.provider as any;

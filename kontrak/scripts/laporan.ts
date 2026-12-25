@@ -28,13 +28,12 @@ const versi = (paket: string) => JSON.parse(readFileSync(`${kontrak}node_modules
 const HARDFORK = ["osaka", "amsterdam"];
 for (const h of HARDFORK) rmSync(`${kontrak}cache/gas-${h}.json`, { force: true });
 
-// Dikompilasi sekali dulu supaya run paralel hanya membaca artifacts.
-await hardhat("build");
 // Gas diukur untuk dua aturan: osaka (bawaan Hardhat) dan amsterdam (dipakai Sepolia, masih percobaan di Hardhat).
 // Cakupan diukur terpisah karena instrumentasinya menaikkan angka gas.
+// Tiap run punya folder sendiri: statistik gas disimpan di folder cache dan akan tercampur kalau dipakai bersama.
 const [cakupan, ...tes] = await Promise.all([
-  hardhat("test --coverage", { RUANG_BUILD: "cakupan" }),
-  ...HARDFORK.map((h) => hardhat(`test --no-compile --gas-stats --gas-stats-json cache/gas-${h}.json`, { HARDFORK: h })),
+  hardhat("test --no-typechain --coverage", { RUANG_BUILD: "cakupan" }),
+  ...HARDFORK.map((h) => hardhat(`test --no-typechain --gas-stats --gas-stats-json cache/gas-${h}.json`, { RUANG_BUILD: h, HARDFORK: h })),
 ]);
 writeFileSync(`${tujuan}cakupan.txt`, cakupan);
 copyFileSync(`${kontrak}coverage/lcov.info`, `${tujuan}lcov.info`);
