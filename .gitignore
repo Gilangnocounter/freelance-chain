@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+kontrak/artifacts/
+kontrak/cache/
+kontrak/coverage/
+kontrak/types/
+.superpowers/
