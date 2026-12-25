@@ -50,3 +50,33 @@ export async function pasang() {
 export async function ditolak(tx: Promise<unknown>, kontrak: any, error: string, isi: unknown[] = []) {
   await expect(tx).to.be.revertedWithCustomError(kontrak, error).withArgs(...isi);
 }
+
+/** Buat proyek dengan syarat baku. Tenggat = waktu blok pembuatan + 7 hari. */
+export async function buatBaku(
+  kontrak: FreelanceChain, klien: any, freelancer: any, penengah: any, nilai: bigint = NILAI,
+) {
+  const t0 = (await time.latest()) + 100;
+  const tenggat = t0 + 7 * HARI;
+  await padaWaktu(t0);
+  await kontrak.connect(klien).buatProyek(freelancer, penengah, tenggat, MASA, MASA, HASH_DESKRIPSI, { value: nilai });
+  return { id: await kontrak.jumlahProyek(), tenggat };
+}
+
+// Keadaan awal bertingkat untuk loadFixture. Proyek selalu ber-ID 1.
+
+export async function dibuat() {
+  const s = await pasang();
+  return { ...s, ...(await buatBaku(s.kontrak, s.klien, s.freelancer, s.penengah)) };
+}
+
+export async function penengahSiap() {
+  const s = await dibuat();
+  await s.kontrak.connect(s.penengah).terimaPeranPenengah(s.id);
+  return s;
+}
+
+export async function berjalan() {
+  const s = await penengahSiap();
+  await s.kontrak.connect(s.freelancer).setujuiSyarat(s.id);
+  return s;
+}

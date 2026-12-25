@@ -124,6 +124,34 @@ contract FreelanceChain {
         );
     }
 
+    function terimaPeranPenengah(uint256 id) external {
+        Proyek storage p = _ambilSebagaiPenengah(id);
+        _wajibStatus(p, Status.Dibuat);
+        if (p.penengahSiap) revert PenengahSudahSiap();
+
+        p.penengahSiap = true;
+        emit PenengahSiap(id, msg.sender);
+    }
+
+    function setujuiSyarat(uint256 id) external {
+        Proyek storage p = _ambilSebagaiFreelancer(id);
+        _wajibStatus(p, Status.Dibuat);
+        if (block.timestamp >= p.tenggat) revert TenggatTerlewat(p.tenggat);
+        if (!p.penengahSiap) revert PenengahBelumSiap();
+
+        p.status = Status.Berjalan;
+        emit SyaratDisetujui(id, msg.sender);
+    }
+
+    function batalkanProyek(uint256 id) external {
+        Proyek storage p = _ambilSebagaiKlien(id);
+        _wajibStatus(p, Status.Dibuat);
+
+        p.status = Status.Dibatalkan;
+        saldoTarik[p.klien] += p.nilai;
+        emit ProyekDibatalkan(id, p.nilai);
+    }
+
     function ambilProyek(uint256 id) external view returns (Proyek memory) {
         return _ambil(id);
     }
@@ -131,5 +159,24 @@ contract FreelanceChain {
     function _ambil(uint256 id) private view returns (Proyek storage p) {
         p = _proyek[id];
         if (p.status == Status.TidakAda) revert ProyekTidakAda(id);
+    }
+
+    function _ambilSebagaiKlien(uint256 id) private view returns (Proyek storage p) {
+        p = _ambil(id);
+        if (msg.sender != p.klien) revert BukanKlien();
+    }
+
+    function _ambilSebagaiFreelancer(uint256 id) private view returns (Proyek storage p) {
+        p = _ambil(id);
+        if (msg.sender != p.freelancer) revert BukanFreelancer();
+    }
+
+    function _ambilSebagaiPenengah(uint256 id) private view returns (Proyek storage p) {
+        p = _ambil(id);
+        if (msg.sender != p.penengah) revert BukanPenengah();
+    }
+
+    function _wajibStatus(Proyek storage p, Status wajib) private view {
+        if (p.status != wajib) revert StatusTidakSesuai(p.status);
     }
 }
