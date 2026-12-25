@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.28;
+
+/// @title FreelanceChain
+/// @notice Menahan pembayaran proyek freelance sampai klien setuju, batas waktu lewat, atau penengah memutus.
+/// @dev Tanpa pemilik, jeda, upgrade, dan receive().
+contract FreelanceChain {
+    enum Status {
+        TidakAda,
+        Dibuat,
+        Berjalan,
+        Diserahkan,
+        Disengketakan,
+        Selesai,
+        Dibatalkan,
+        Dikembalikan,
+        Diputus,
+        DibagiRata
+    }
+
+    /// @dev Urutan kolom sengaja: enam slot penyimpanan per proyek.
+    struct Proyek {
+        address klien;
+        uint40 tenggat;
+        Status status;
+        bool penengahSiap;
+        address freelancer;
+        uint32 masaTinjau;
+        uint32 masaPutusan;
+        address penengah;
+        uint40 batasTinjau;
+        uint40 batasPutusan;
+        uint256 nilai;
+        bytes32 hashDeskripsi;
+        bytes32 hashHasil;
+    }
+
+    event ProyekDibuat(
+        uint256 id,
+        address indexed klien,
+        address indexed freelancer,
+        address indexed penengah,
+        uint256 nilai,
+        uint40 tenggat,
+        uint32 masaTinjau,
+        uint32 masaPutusan,
+        bytes32 hashDeskripsi
+    );
+    event PenengahSiap(uint256 indexed id, address indexed penengah);
+    event SyaratDisetujui(uint256 indexed id, address indexed freelancer);
+    event ProyekDibatalkan(uint256 indexed id, uint256 nilai);
+    event HasilDiserahkan(uint256 indexed id, bytes32 indexed hashHasil, uint40 batasTinjau);
+    event HasilDisetujui(uint256 indexed id, bytes32 indexed hashHasil, uint256 nilai);
+    event DiklaimSetelahTinjau(uint256 indexed id, uint256 nilai);
+    event DiklaimSetelahTenggat(uint256 indexed id, uint256 nilai);
+    event SengketaDiajukan(uint256 indexed id, uint40 batasPutusan);
+    event SengketaDiputus(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien);
+    event SengketaDibagiRata(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien, address pemanggil);
+    event SaldoDitarik(address indexed penerima, uint256 nominal);
+
+    error NilaiNol();
+    error AlamatTidakValid();
+    error PeranGanda();
+    error TenggatTidakValid();
+    error MasaTidakValid();
+    error HashKosong();
+    error BukanKlien();
+    error BukanFreelancer();
+    error BukanPenengah();
+    error PenengahSudahSiap();
+    error PenengahBelumSiap();
+    error SaldoKosong();
+    error TransferGagal();
+    error ProyekTidakAda(uint256 id);
+    error StatusTidakSesuai(Status sekarang);
+    error TenggatTerlewat(uint40 tenggat);
+    error TenggatBelumLewat(uint40 tenggat);
+    error MasaTinjauHabis(uint40 batasTinjau);
+    error MasaTinjauBelumHabis(uint40 batasTinjau);
+    error MasaPutusanHabis(uint40 batasPutusan);
+    error MasaPutusanBelumHabis(uint40 batasPutusan);
+    error HashTidakCocok(bytes32 tercatat);
+    error BagianMelebihiNilai(uint256 bagian, uint256 nilai);
+
+    uint32 public constant MIN_MASA = 2 minutes;
+    uint32 public constant MAKS_MASA = 30 days;
+    uint40 public constant MAKS_TENGGAT = 365 days;
+
+    uint256 public jumlahProyek;
+    mapping(address => uint256) public saldoTarik;
+    mapping(uint256 => Proyek) private _proyek;
+
+    function buatProyek(
+        address freelancer,
+        address penengah,
+        uint40 tenggat,
+        uint32 masaTinjau,
+        uint32 masaPutusan,
+        bytes32 hashDeskripsi
+    ) external payable returns (uint256 id) {
+        if (msg.value == 0) revert NilaiNol();
+        if (freelancer == address(0) || freelancer == address(this)) revert AlamatTidakValid();
+        if (penengah == address(0) || penengah == address(this)) revert AlamatTidakValid();
+        if (msg.sender == freelancer || msg.sender == penengah || freelancer == penengah) revert PeranGanda();
+        if (tenggat <= block.timestamp || tenggat > block.timestamp + MAKS_TENGGAT) revert TenggatTidakValid();
+        if (masaTinjau < MIN_MASA || masaTinjau > MAKS_MASA) revert MasaTidakValid();
+        if (masaPutusan < MIN_MASA || masaPutusan > MAKS_MASA) revert MasaTidakValid();
+        if (hashDeskripsi == bytes32(0)) revert HashKosong();
+
+        id = ++jumlahProyek;
+        Proyek storage p = _proyek[id];
+        p.klien = msg.sender;
+        p.tenggat = tenggat;
+        p.status = Status.Dibuat;
+        p.freelancer = freelancer;
+        p.masaTinjau = masaTinjau;
+        p.masaPutusan = masaPutusan;
+        p.penengah = penengah;
+        p.nilai = msg.value;
+        p.hashDeskripsi = hashDeskripsi;
+
+        emit ProyekDibuat(
+            id, msg.sender, freelancer, penengah, msg.value, tenggat, masaTinjau, masaPutusan, hashDeskripsi
+        );
+    }
+
+    function ambilProyek(uint256 id) external view returns (Proyek memory) {
+        return _ambil(id);
+    }
+
+    function _ambil(uint256 id) private view returns (Proyek storage p) {
+        p = _proyek[id];
+        if (p.status == Status.TidakAda) revert ProyekTidakAda(id);
+    }
+}

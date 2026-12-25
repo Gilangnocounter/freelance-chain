@@ -1,0 +1,52 @@
+import { expect } from "chai";
+import { network } from "hardhat";
+import type { FreelanceChain } from "../types/ethers-contracts/index.js";
+
+// Satu jaringan simulasi untuk semua berkas tes; loadFixture mengembalikan keadaannya.
+export const { ethers, networkHelpers, provider } = await network.create();
+export const { loadFixture, time } = networkHelpers;
+
+export const MENIT = 60;
+export const HARI = 86_400;
+export const NILAI = 10_000_000_000_000_000n; // 0,01 ETH
+export const MASA = 3 * HARI;
+export const HASH_DESKRIPSI = "0x" + "d1".repeat(32);
+export const HASH_A = "0x" + "a1".repeat(32);
+export const HASH_B = "0x" + "b2".repeat(32);
+export const HASH_NOL = "0x" + "00".repeat(32);
+export const ALAMAT_NOL = "0x" + "00".repeat(20);
+
+export const Status = {
+  TidakAda: 0n,
+  Dibuat: 1n,
+  Berjalan: 2n,
+  Diserahkan: 3n,
+  Disengketakan: 4n,
+  Selesai: 5n,
+  Dibatalkan: 6n,
+  Dikembalikan: 7n,
+  Diputus: 8n,
+  DibagiRata: 9n,
+} as const;
+
+/** Transaksi berikutnya masuk blok dengan waktu tepat `detik`. */
+export async function padaWaktu(detik: number | bigint) {
+  await time.setNextBlockTimestamp(detik);
+}
+
+/** Waktu blok tempat transaksi masuk. */
+export async function waktuBlok(tx: { blockNumber: number | null; wait(): Promise<any> }) {
+  const receipt = await tx.wait();
+  return BigInt((await ethers.provider.getBlock(receipt.blockNumber))!.timestamp);
+}
+
+export async function pasang() {
+  const [klien, freelancer, penengah, orangLain, ...cadangan] = await ethers.getSigners();
+  const kontrak = (await ethers.deployContract("FreelanceChain")) as unknown as FreelanceChain;
+  return { kontrak, alamat: await kontrak.getAddress(), klien, freelancer, penengah, orangLain, cadangan };
+}
+
+/** Transaksi harus ditolak dengan error ini beserta isinya. */
+export async function ditolak(tx: Promise<unknown>, kontrak: any, error: string, isi: unknown[] = []) {
+  await expect(tx).to.be.revertedWithCustomError(kontrak, error).withArgs(...isi);
+}
