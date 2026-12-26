@@ -1,6 +1,6 @@
 # Handoff
 
-Terakhir diperbarui: 25 Desember 2026, sesi S4.
+Terakhir diperbarui: 26 Desember 2026, sesi S4.
 
 ## Status
 
@@ -9,7 +9,7 @@ Terakhir diperbarui: 25 Desember 2026, sesi S4.
 | 1 sampai 8 | Selesai |
 | 9. Deploy Sepolia | **Belum dikerjakan.** Menunggu Gilang menyiapkan wallet, ETH testnet, dan `kontrak/.env` |
 
-Repo masih lokal. Remote GitHub belum ada, jadi belum ada push.
+Remote: <https://github.com/Gilangnocounter/freelance-chain> (publik). `main` sudah di-push.
 
 ## Hasil tes
 
@@ -27,7 +27,7 @@ Laporan mentah: `data/laporan/140328b/`, untuk commit `140328b62161162f9c6508b10
 
 ## Sepolia sudah memakai Glamsterdam
 
-Menurut pengumuman Ethereum Foundation, Sepolia dijadwalkan pindah ke Glamsterdam pada 6 Oktober 2026 (<https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement>). Desain belum memperhitungkannya. Belum diperiksa langsung di jaringannya.
+Menurut pengumuman Ethereum Foundation, Sepolia dijadwalkan pindah ke Glamsterdam pada 6 Oktober 2026 (<https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement>). Desain belum memperhitungkannya. Pada 26 Desember 2026, blok 12415249 di Sepolia sudah memuat kolom `blockAccessListHash` dan `slotNumber`, jadi aturan baru memang aktif. Harga gas saat itu sekitar 0,001 gwei.
 
 - EIP-8037: slot penyimpanan baru dan kode kontrak jauh lebih mahal. Deploy naik dari 1,35 juta menjadi 9,44 juta gas.
 - EIP-7708: transfer ETH menambah log `Transfer` dari alamat sistem `0xffff...fffe`. Di `buatProyek` log itu mendahului log kontrak.
@@ -88,7 +88,7 @@ Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi ya
 
 Yang disiapkan Gilang:
 
-1. Repo GitHub kosong, lalu `git remote add origin <url>`.
+1. Repo GitHub kosong. Sudah ada.
 2. Empat akun testnet baru yang berbeda satu sama lain dan berbeda dari akun MetaMask pribadi.
 3. Salin `kontrak/.env.example` menjadi `kontrak/.env` dan isi sendiri. Jangan kirim isinya ke siapa pun, termasuk ke Claude.
 4. ETH Sepolia. Perkiraan gas terpakai: deployer 9,5 juta, klien 840 ribu ditambah setoran 0,01 ETH, freelancer 250 ribu, penengah 32 ribu. Kalikan dengan harga gas saat itu dan beri cadangan: tiap transaksi juga menahan saldo untuk batas gas 1 juta sebelum dikirim.
