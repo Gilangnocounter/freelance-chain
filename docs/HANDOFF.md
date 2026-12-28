@@ -1,15 +1,31 @@
 # Handoff
 
-Terakhir diperbarui: 26 Desember 2026, sesi S4.
+Terakhir diperbarui: 28 Desember 2026, sesi S4.
 
 ## Status
 
 | Tugas S4 | Keadaan |
 |---|---|
-| 1 sampai 8 | Selesai |
-| 9. Deploy Sepolia | **Belum dikerjakan.** Menunggu Gilang menyiapkan wallet, ETH testnet, dan `kontrak/.env` |
+| 1 sampai 9 | Selesai |
 
 Remote: <https://github.com/Gilangnocounter/freelance-chain> (publik). `main` sudah di-push.
+
+## Sepolia
+
+Kontrak: [`0x7D48B133139fa4C42d89F15F3Ba830EdfB520668`](https://sepolia.etherscan.io/address/0x7D48B133139fa4C42d89F15F3Ba830EdfB520668#code), blok deploy 12428291, commit `c3c8d53`. Kode terverifikasi di Etherscan. Alamat ada di `deployments/11155111.json`, receipt ada di `data/receipt/11155111-2026-12-28T06-43-15-316Z.json`.
+
+Proyek 1 berstatus `Selesai`. Freelancer menarik 0,01 ETH dan saldo kontrak kembali 0. Keadaan ini dicek ulang lewat RPC kedua.
+
+| Transaksi | Pemanggil | Hasil | Gas |
+|---|---|---|---|
+| [Deploy](https://sepolia.etherscan.io/tx/0x4543e84131226eaef0a1decb920a70562a2486c6f8c457144e42480eed2205b1) | Deployer | Berhasil | 9.439.163 |
+| [`buatProyek`](https://sepolia.etherscan.io/tx/0x091f9b8db136b8c6c30f929a50e480fcaef68b42b9c13464063d449cdc9c7543) | Klien | Berhasil | 688.853 |
+| [`terimaPeranPenengah`](https://sepolia.etherscan.io/tx/0xfb46f80f00168194e2b6870424259e1ec7ed95995a05c83ef414a9f6ec8a1e7a) | Penengah | Berhasil | 32.080 |
+| [`setujuiSyarat`](https://sepolia.etherscan.io/tx/0xf28f4b933d4a09104eb64c6ae8a6cac2efa347979360b0a66a0208e9d5ed7f48) | Freelancer | Berhasil | 32.223 |
+| [`serahkanHasil`](https://sepolia.etherscan.io/tx/0x47b950ce1c24c3692f979b9dc1dfc2b01afb766e6bfa05ff0d66a4befdef2e88) | Freelancer | Berhasil | 155.451 |
+| [`setujuiHasil`](https://sepolia.etherscan.io/tx/0x5aed0e04d7ec59f23d2ff17f0f798dbb1eac328d7f5ff5e3ffd2b9c2e1024815) | Freelancer | **Ditolak** `BukanKlien()` | 19.352 |
+| [`setujuiHasil`](https://sepolia.etherscan.io/tx/0x3ee62c12c58a4c7aac0f67897298a7d4235a34d08498b9caff25aafc96e5396d) | Klien | Berhasil | 147.551 |
+| [`tarikSaldo`](https://sepolia.etherscan.io/tx/0xd4adcaf8588ac288d83960d546a938a84a8300c274c7ca4050f393a163cc4350) | Freelancer | Berhasil | 40.521 |
 
 ## Hasil tes
 
@@ -31,7 +47,7 @@ Menurut pengumuman Ethereum Foundation, Sepolia dijadwalkan pindah ke Glamsterda
 
 - EIP-8037: slot penyimpanan baru dan kode kontrak jauh lebih mahal. Deploy naik dari 1,35 juta menjadi 9,44 juta gas.
 - EIP-7708: transfer ETH menambah log `Transfer` dari alamat sistem `0xffff...fffe`. Di `buatProyek` log itu mendahului log kontrak.
-- Hardhat 3.25 memakai aturan `osaka` secara bawaan. `amsterdam` tersedia, tetapi masih berlabel percobaan, jadi angka Sepolia bisa sedikit berbeda.
+- Hardhat 3.25 memakai aturan `osaka` secara bawaan. `amsterdam` tersedia, tetapi masih berlabel percobaan, jadi angka Sepolia bisa sedikit berbeda. Pada proyek pertama di Sepolia, gas deploy dan keenam langkah selain `buatProyek` sama persis dengan simulasi; `buatProyek` berselisih 12 gas (688.853 dibanding 688.841).
 
 ## Gas per fungsi
 
@@ -82,22 +98,14 @@ Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi ya
 
 - Build dengan `--coverage` menulis bytecode berinstrumentasi ke `artifacts/`. `hardhat run` selalu mengompilasi ulang, dan `scripts/laporan.ts` memakai folder terpisah, jadi tidak ikut ter-deploy. Jangan mengambil ABI atau bytecode dari `artifacts/` langsung setelah menjalankan cakupan dengan tangan.
 - Solc memperingatkan `selfdestruct` usang di `contracts/uji/PemaksaEth.sol`. Itu disengaja, hanya untuk U49.
-- Bytecode profil `default` dan `production` sudah dibandingkan dan identik, jadi verifikasi Etherscan seharusnya cocok. Verifikasinya sendiri belum pernah dicoba.
+- Bytecode profil `default` dan `production` sudah dibandingkan dan identik, dan verifikasi Etherscan berhasil.
+- Verifikasi yang dijalankan beberapa detik setelah deploy gagal dengan "does not have bytecode", karena Etherscan belum mengindeks kontraknya. Tunggu sebentar lalu ulangi.
+- API `txlist` Etherscan mengisi `isError` 0 untuk transaksi yang ditolak tadi, padahal `txreceipt_status` 0 dan halamannya menampilkan gagal. S6 harus membaca `txreceipt_status` atau receipt dari RPC.
 
-## Langkah berikutnya: tugas 9 (paling lambat 5 Januari 2027)
+## Langkah berikutnya
 
-Yang disiapkan Gilang:
+1. Sesi P: bahas daftar "Untuk sesi P" di atas.
+2. S5: aplikasi web. Alamat kontrak dan blok deploy dibaca dari `deployments/11155111.json`.
+3. Tinggal di Sepolia per 28 Desember 2026: klien 0,020 ETH, freelancer 0,015 ETH, penengah 0,005 ETH, deployer kurang dari 0,01 ETH.
 
-1. Repo GitHub kosong. Sudah ada.
-2. Empat akun testnet baru yang berbeda satu sama lain dan berbeda dari akun MetaMask pribadi.
-3. Salin `kontrak/.env.example` menjadi `kontrak/.env` dan isi sendiri. Jangan kirim isinya ke siapa pun, termasuk ke Claude.
-4. ETH Sepolia. Perkiraan gas terpakai: deployer 9,5 juta, klien 840 ribu ditambah setoran 0,01 ETH, freelancer 250 ribu, penengah 32 ribu. Kalikan dengan harga gas saat itu dan beri cadangan: tiap transaksi juga menahan saldo untuk batas gas 1 juta sebelum dikirim.
-5. Bilang ke Claude bahwa wallet siap.
-
-Lalu, dari `kontrak/`. Kalau langkah 2 atau 4 terputus, jalankan perintah yang sama lagi:
-
-1. `npx hardhat test`
-2. `npx hardhat run scripts/deploy.ts --network sepolia`
-3. `npx hardhat verify etherscan --network sepolia <alamat>`
-4. `npx hardhat run scripts/proyek-normal.ts --network sepolia`
-5. Periksa di Etherscan: kode terverifikasi, proyek selesai, dan satu transaksi gagal terlihat. Commit `deployments/11155111.json` dan `data/receipt/`.
+Kunci uji ada di `kontrak/.env` di laptop Gilang saja. Kalau file itu hilang, private key bisa disalin lagi dari MetaMask.
