@@ -1,8 +1,17 @@
 import { expect } from "chai";
 import {
-  BIAYA, HARI, HASH_A, HASH_B, NILAI, Status,
-  bawaKe, buatBaku, dibuat, diserahkan, disengketakan, ditolak, ethers, loadFixture, padaWaktu, pasang, periksaAkhir, waktuBlok,
+  BIAYA, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, NILAI, PERSEN, Status,
+  bawaKe, buatBaku, dibuat, diserahkan, disengketakan, ditolak, ethers, loadFixture, padaWaktu, pasang, periksaAkhir, time, waktuBlok,
 } from "./bantu.js";
+
+/**
+ * Receipt transaksi di blok terakhir. Transaksi yang ditolak hanya masuk blok kalau gasnya eksplisit;
+ * tanpa itu ethers berhenti sebelum mengirim, dan pemeriksaan saldo sesudahnya tidak membuktikan apa pun.
+ */
+async function receiptTerakhir() {
+  const blok = (await ethers.provider.getBlock("latest"))!;
+  return (await ethers.provider.getTransactionReceipt(blok.transactions[0]))!;
+}
 
 describe("ajukanSengketa", () => {
   it("U30 klien bersengketa satu detik sebelum batasTinjau", async () => {
@@ -16,6 +25,20 @@ describe("ajukanSengketa", () => {
     expect(p.batasPutusan).to.equal(batasPutusan);
     expect(await ethers.provider.getBalance(alamat)).to.equal(10_500_000_000_000_000n);
     for (const pihak of [klien, freelancer, penengah]) expect(await kontrak.saldoTarik(pihak.address)).to.equal(0n);
+  });
+  it("U30 batasPutusan memakai masa putusan, bukan masa tinjau", async () => {
+    const { kontrak, klien, freelancer, penengah } = await loadFixture(pasang);
+    const tenggat = (await time.latest()) + 7 * HARI;
+    await kontrak.connect(klien).buatProyek(
+      freelancer, penengah, tenggat, 2 * HARI, 4 * HARI, PERSEN, HASH_DESKRIPSI, { value: NILAI },
+    );
+    await kontrak.connect(penengah).terimaPeranPenengah(1);
+    await kontrak.connect(freelancer).setujuiSyarat(1);
+    const serah = await waktuBlok(await kontrak.connect(freelancer).serahkanHasil(1, HASH_A));
+    const sengketa = await waktuBlok(await kontrak.connect(klien).ajukanSengketa(1, HASH_A, { value: BIAYA }));
+    const p = await kontrak.ambilProyek(1);
+    expect(p.batasTinjau).to.equal(serah + 172_800n);
+    expect(p.batasPutusan).to.equal(sengketa + 345_600n);
   });
   it("U31 menolak sengketa tepat pada batasTinjau", async () => {
     const { kontrak, klien, id, batasTinjau } = await loadFixture(diserahkan);
@@ -37,9 +60,10 @@ describe("ajukanSengketa", () => {
     it(`U55 menolak sengketa dengan setoran ${nama}`, async () => {
       const { kontrak, alamat, klien, id } = await loadFixture(diserahkan);
       await ditolak(
-        kontrak.connect(klien).ajukanSengketa(id, HASH_A, { value: setoran }), kontrak,
+        kontrak.connect(klien).ajukanSengketa(id, HASH_A, { value: setoran, gasLimit: 1_000_000 }), kontrak,
         "BiayaTidakSesuai", [500_000_000_000_000n],
       );
+      expect((await receiptTerakhir()).status).to.equal(0);
       expect((await kontrak.ambilProyek(id)).status).to.equal(Status.Diserahkan);
       expect(await ethers.provider.getBalance(alamat)).to.equal(NILAI);
     });
@@ -64,13 +88,11 @@ describe("ajukanSengketa", () => {
     const { kontrak, alamat, klien, freelancer, id } = await loadFixture(diserahkan);
     await kontrak.connect(freelancer).serahkanHasil(id, HASH_B);
     const saldoAwal = await ethers.provider.getBalance(klien.address);
-    // Gas eksplisit, supaya transaksinya masuk blok dan pemotongan saldo benar-benar bisa diperiksa.
     await ditolak(
       kontrak.connect(klien).ajukanSengketa(id, HASH_A, { value: BIAYA, gasLimit: 1_000_000 }), kontrak,
       "HashTidakCocok", [HASH_B],
     );
-    const blok = (await ethers.provider.getBlock("latest", true))!;
-    const receipt = (await ethers.provider.getTransactionReceipt(blok.transactions[0]))!;
+    const receipt = await receiptTerakhir();
     expect([receipt.from, receipt.status]).to.deep.equal([klien.address, 0]);
     expect(await ethers.provider.getBalance(klien.address)).to.equal(saldoAwal - receipt.gasUsed * receipt.gasPrice);
     expect((await kontrak.ambilProyek(id)).status).to.equal(Status.Diserahkan);
