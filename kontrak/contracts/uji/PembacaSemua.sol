@@ -6,7 +6,7 @@ import {FreelanceChain} from "../FreelanceChain.sol";
 /// @dev Khusus tes. Membaca keadaan FreelanceChain dalam satu panggilan.
 contract PembacaSemua {
     /// @return status Status semua proyek, urut ID.
-    /// @return terkunci Jumlah nilai semua proyek yang belum berakhir.
+    /// @return terkunci Jumlah nilai semua proyek yang belum berakhir, ditambah biaya semua proyek yang disengketakan.
     /// @return hak saldoTarik tiap akun.
     /// @return saldo ETH yang dipegang kontrak.
     function ringkas(FreelanceChain kontrak, address[] calldata akun)
@@ -19,6 +19,7 @@ contract PembacaSemua {
             FreelanceChain.Proyek memory p = kontrak.ambilProyek(i + 1);
             status[i] = uint8(p.status);
             if (p.status <= FreelanceChain.Status.Disengketakan) terkunci += p.nilai;
+            if (p.status == FreelanceChain.Status.Disengketakan) terkunci += p.nilai * p.persenBiaya / 100;
         }
         hak = new uint256[](akun.length);
         for (uint256 i = 0; i < akun.length; i++) {

@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import {
-  HARI, HASH_A, HASH_DESKRIPSI, MASA, NILAI, PERSEN, Status,
+  BIAYA, HARI, HASH_A, HASH_DESKRIPSI, MASA, NILAI, PERSEN, Status,
   bawaKe, buatBaku, dibuat, ditolak, ethers, loadFixture, pasang, time,
 } from "./bantu.js";
 
@@ -65,7 +65,7 @@ describe("tarikSaldo", () => {
       await kontrak.connect(penengah).terimaPeranPenengah(1);
       await kontrak.connect(freelancer).setujuiSyarat(1);
       await kontrak.connect(freelancer).serahkanHasil(1, HASH_A);
-      await lewat(klien, kontrak, "ajukanSengketa", [1]);
+      await lewat(klien, kontrak, "ajukanSengketa", [1, HASH_A], { value: BIAYA });
 
       await kontrak.connect(penengah).putuskanSengketa(1, ENAM_PULUH);
       expect((await kontrak.ambilProyek(1)).status).to.equal(Status.Diputus);
@@ -76,7 +76,7 @@ describe("tarikSaldo", () => {
       await expect(kontrak.connect(freelancer).tarikSaldo())
         .to.changeEtherBalances(ethers, [kontrak, freelancer], [-ENAM_PULUH, ENAM_PULUH]);
       expect(await kontrak.saldoTarik(alamatKlien)).to.equal(EMPAT_PULUH);
-      expect(await ethers.provider.getBalance(alamat)).to.equal(EMPAT_PULUH);
+      expect(await ethers.provider.getBalance(alamat)).to.equal(EMPAT_PULUH + BIAYA);
     });
   }
 
@@ -121,12 +121,14 @@ describe("tarikSaldo", () => {
     await bawaKe(s, Status.Diputus);
     expect(await kontrak.saldoTarik(freelancer.address)).to.equal(ENAM_PULUH);
     expect(await kontrak.saldoTarik(klien.address)).to.equal(EMPAT_PULUH);
-    expect(await kontrak.saldoTarik(penengah.address)).to.equal(0n);
+    expect(await kontrak.saldoTarik(penengah.address)).to.equal(BIAYA);
 
     await expect(kontrak.connect(freelancer).tarikSaldo())
       .to.changeEtherBalances(ethers, [kontrak, freelancer], [-ENAM_PULUH, ENAM_PULUH]);
     await expect(kontrak.connect(klien).tarikSaldo())
       .to.changeEtherBalances(ethers, [kontrak, klien], [-EMPAT_PULUH, EMPAT_PULUH]);
+    await expect(kontrak.connect(penengah).tarikSaldo())
+      .to.changeEtherBalances(ethers, [kontrak, penengah], [-BIAYA, BIAYA]);
     expect(await ethers.provider.getBalance(alamat)).to.equal(5n);
   });
 });

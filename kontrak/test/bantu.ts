@@ -11,6 +11,7 @@ export const HARI = 86_400;
 export const NILAI = 10_000_000_000_000_000n; // 0,01 ETH
 export const MASA = 3 * HARI;
 export const PERSEN = 5;
+export const BIAYA = 500_000_000_000_000n; // 5% dari NILAI
 export const HASH_DESKRIPSI = "0x" + "d1".repeat(32);
 export const HASH_A = "0x" + "a1".repeat(32);
 export const HASH_B = "0x" + "b2".repeat(32);
@@ -54,12 +55,12 @@ export async function ditolak(tx: Promise<unknown>, kontrak: any, error: string,
 
 /** Buat proyek dengan syarat baku. Tenggat = waktu blok pembuatan + 7 hari. */
 export async function buatBaku(
-  kontrak: FreelanceChain, klien: any, freelancer: any, penengah: any, nilai: bigint = NILAI,
+  kontrak: FreelanceChain, klien: any, freelancer: any, penengah: any, nilai: bigint = NILAI, persen: number = PERSEN,
 ) {
   const t0 = (await time.latest()) + 100;
   const tenggat = t0 + 7 * HARI;
   await padaWaktu(t0);
-  await kontrak.connect(klien).buatProyek(freelancer, penengah, tenggat, MASA, MASA, PERSEN, HASH_DESKRIPSI, { value: nilai });
+  await kontrak.connect(klien).buatProyek(freelancer, penengah, tenggat, MASA, MASA, persen, HASH_DESKRIPSI, { value: nilai });
   return { id: await kontrak.jumlahProyek(), tenggat };
 }
 
@@ -91,16 +92,16 @@ export async function diserahkan() {
   return { ...s, waktuSerah, batasTinjau: waktuSerah + MASA };
 }
 
-/** Periksa status akhir beserta hak kedua pihak. ETH belum boleh keluar dari kontrak. */
+/** Periksa status akhir beserta hak ketiga pihak. ETH belum boleh keluar dari kontrak. */
 export async function periksaAkhir(
   s: { kontrak: FreelanceChain; alamat: string; id: bigint; klien: any; freelancer: any; penengah: any },
-  status: bigint, hakFreelancer: bigint, hakKlien: bigint,
+  status: bigint, hakFreelancer: bigint, hakKlien: bigint, hakPenengah: bigint = 0n,
 ) {
   expect((await s.kontrak.ambilProyek(s.id)).status).to.equal(status);
   expect(await s.kontrak.saldoTarik(s.freelancer.address)).to.equal(hakFreelancer);
   expect(await s.kontrak.saldoTarik(s.klien.address)).to.equal(hakKlien);
-  expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(0n);
-  expect(await ethers.provider.getBalance(s.alamat)).to.equal(hakFreelancer + hakKlien);
+  expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(hakPenengah);
+  expect(await ethers.provider.getBalance(s.alamat)).to.equal(hakFreelancer + hakKlien + hakPenengah);
 }
 
 /** Sengketa diajukan satu hari setelah hasil diserahkan. */
@@ -108,7 +109,7 @@ export async function disengketakan() {
   const s = await diserahkan();
   const waktuSengketa = s.waktuSerah + HARI;
   await padaWaktu(waktuSengketa);
-  await s.kontrak.connect(s.klien).ajukanSengketa(s.id);
+  await s.kontrak.connect(s.klien).ajukanSengketa(s.id, HASH_A, { value: BIAYA });
   return { ...s, waktuSengketa, batasPutusan: waktuSengketa + MASA };
 }
 
@@ -131,7 +132,8 @@ export async function bawaKe({ kontrak, klien, freelancer, penengah, id, tenggat
   await f.serahkanHasil(id, HASH_A);
   if (tujuan === Status.Diserahkan) return;
   if (tujuan === Status.Selesai) return void (await k.setujuiHasil(id, HASH_A));
-  await k.ajukanSengketa(id);
+  const { nilai, persenBiaya } = await kontrak.ambilProyek(id);
+  await k.ajukanSengketa(id, HASH_A, { value: (nilai * persenBiaya) / 100n });
   if (tujuan === Status.Disengketakan) return;
   if (tujuan === Status.Diputus) return void (await p.putuskanSengketa(id, 6_000_000_000_000_000n));
   await padaWaktu((await kontrak.ambilProyek(id)).batasPutusan);
