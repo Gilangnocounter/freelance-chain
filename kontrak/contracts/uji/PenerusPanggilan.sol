@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-/// @dev Khusus tes. Kontrak yang bertindak sebagai klien atau freelancer dengan meneruskan panggilan.
+/// @dev Khusus tes. Kontrak yang bertindak sebagai klien, freelancer, atau penengah dengan meneruskan panggilan.
 abstract contract PenerusPanggilan {
     function teruskan(address tujuan, bytes calldata data) external payable {
         (bool berhasil, bytes memory balasan) = tujuan.call{value: msg.value}(data);

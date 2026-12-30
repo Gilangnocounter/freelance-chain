@@ -6,10 +6,10 @@ import { NILAI, Status, dibuat, ethers, loadFixture, networkHelpers } from "./ba
 
 const FUNGSI_51 = [
   "ambilProyek(uint256 id) view",
-  "ajukanSengketa(uint256 id) nonpayable",
+  "ajukanSengketa(uint256 id, bytes32 hashHasil) payable",
   "bagiRataSengketa(uint256 id) nonpayable",
   "batalkanProyek(uint256 id) nonpayable",
-  "buatProyek(address freelancer, address penengah, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, bytes32 hashDeskripsi) payable",
+  "buatProyek(address freelancer, address penengah, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, uint8 persenBiaya, bytes32 hashDeskripsi) payable",
   "jumlahProyek() view",
   "klaimSetelahTenggat(uint256 id) nonpayable",
   "klaimSetelahTinjau(uint256 id) nonpayable",
@@ -25,18 +25,18 @@ const EVENT_53 = [
   "DiklaimSetelahTenggat(uint256 indexed id, uint256 nilai)",
   "DiklaimSetelahTinjau(uint256 indexed id, uint256 nilai)",
   "HasilDiserahkan(uint256 indexed id, bytes32 indexed hashHasil, uint40 batasTinjau)",
-  "HasilDisetujui(uint256 indexed id, bytes32 indexed hashHasil, uint256 nilai)",
+  "HasilDisetujui(uint256 indexed id, bytes32 indexed hashHasil, uint256 nilai, uint256 biayaPenengah)",
   "PenengahSiap(uint256 indexed id, address indexed penengah)",
   "ProyekDibatalkan(uint256 indexed id, uint256 nilai)",
-  "ProyekDibuat(uint256 id, address indexed klien, address indexed freelancer, address indexed penengah, uint256 nilai, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, bytes32 hashDeskripsi)",
+  "ProyekDibuat(uint256 id, address indexed klien, address indexed freelancer, address indexed penengah, uint256 nilai, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, uint8 persenBiaya, bytes32 hashDeskripsi)",
   "SaldoDitarik(address indexed penerima, uint256 nominal)",
-  "SengketaDiajukan(uint256 indexed id, uint40 batasPutusan)",
+  "SengketaDiajukan(uint256 indexed id, uint40 batasPutusan, uint256 biaya)",
   "SengketaDibagiRata(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien, address pemanggil)",
-  "SengketaDiputus(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien)",
+  "SengketaDiputus(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien, uint256 biayaPenengah)",
   "SyaratDisetujui(uint256 indexed id, address indexed freelancer)",
 ];
 const ERROR_54 = [
-  "AlamatTidakValid()", "BagianMelebihiNilai(uint256 bagian, uint256 nilai)", "BukanFreelancer()", "BukanKlien()",
+  "AlamatTidakValid()", "BagianMelebihiNilai(uint256 bagian, uint256 nilai)", "BiayaTidakSesuai(uint256 wajib)", "BiayaTidakValid()", "BukanFreelancer()", "BukanKlien()",
   "BukanPenengah()", "HashKosong()", "HashTidakCocok(bytes32 tercatat)", "MasaPutusanBelumHabis(uint40 batasPutusan)",
   "MasaPutusanHabis(uint40 batasPutusan)", "MasaTidakValid()", "MasaTinjauBelumHabis(uint40 batasTinjau)",
   "MasaTinjauHabis(uint40 batasTinjau)", "NilaiNol()", "PenengahBelumSiap()", "PenengahSudahSiap()", "PeranGanda()",
@@ -58,6 +58,10 @@ describe("antarmuka kontrak", () => {
   it("U50 putuskanSengketa tidak punya parameter alamat", async () => {
     const putus = (await baca()).find((x) => x.name === "putuskanSengketa");
     expect(putus.inputs.map((i: any) => i.type)).to.deep.equal(["uint256", "uint256"]);
+  });
+  it("U50 hanya buatProyek dan ajukanSengketa yang menerima ETH", async () => {
+    const bayar = (await baca()).filter((x) => x.stateMutability === "payable").map((x) => x.name);
+    expect(bayar).to.have.members(["buatProyek", "ajukanSengketa"]);
   });
   it("U50 event dan error persis 5.3 dan 5.4", async () => {
     const abi = await baca();

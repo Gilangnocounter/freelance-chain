@@ -1,16 +1,69 @@
 # Handoff
 
-Terakhir diperbarui: 28 Desember 2026, sesi S4.
+Terakhir diperbarui: 30 Desember 2026, sesi S4 revisi (kontrak versi 3).
 
 ## Status
 
-| Tugas S4 | Keadaan |
+| Tugas | Keadaan |
 |---|---|
-| 1 sampai 9 | Selesai |
+| S4 versi 2, tugas 1 sampai 9 | Selesai 28 Desember 2026, commit `c58b8c3` |
+| R1 sampai R7 | Selesai |
+| R8 deploy ulang | Belum |
 
-Remote: <https://github.com/Gilangnocounter/freelance-chain> (publik). `main` sudah di-push.
+Remote: <https://github.com/Gilangnocounter/freelance-chain> (publik).
 
-## Sepolia
+Yang berubah di versi 3: `buatProyek` menerima `persenBiaya`, `ajukanSengketa` meminta hash hasil dan setoran biaya, dan satu fungsi internal (`_bayarBiaya`) membayar biaya ke penengah sebelum `batasPutusan` atau ke klien tepat pada batas itu dan sesudahnya. Jumlah status, jumlah fungsi, dan enam slot per proyek tetap. Enam slot itu dicek dengan membaca penyimpanan kontrak.
+
+## Hasil tes
+
+Laporan mentah versi 3: `data/laporan/ad79a58/`. Laporan `data/laporan/140328b/` berlaku untuk versi 2 saja; jangan dicampur.
+
+| Perintah | Lolos | Gagal | Dilewati |
+|---|---|---|---|
+| Laporan, `HARDFORK=osaka` | 365 | 0 | 0 |
+| Laporan, `HARDFORK=amsterdam` | 365 | 0 | 0 |
+| `npx hardhat test` tanpa `HARDFORK` | 366 | 0 | 0 |
+
+Tanpa `HARDFORK` ada satu tes lebih, karena tes skrip proyek normal dijalankan untuk dua aturan sekaligus.
+
+- Semua ID U01 sampai U58 ada di kedua berkas mentah.
+- U44: 12 pasangan berhasil, 78 ditolak `StatusTidakSesuai`.
+- U48: 1.500 langkah acak, seed 20261225, 198 proyek, saldo kontrak kembali 0. Biaya sampai ke penengah 18 kali dan kembali ke klien 6 kali. Seed 1, 2, dan 3 juga lolos.
+- Cakupan `FreelanceChain.sol`: 100% baris dan 100% pernyataan.
+- Uji mutasi pada baris biaya: 24 perubahan, termasuk `<` menjadi `<=`, penerima ditukar, dan pembayaran dihapus. Semuanya membuat tes di berkas 01, 04, atau 05 gagal. Satu perubahan (`+=` menjadi `=` untuk klien) awalnya hanya tertangkap U48, lalu ditambah tes di U56. Dijalankan pada salinan sekali pakai; skripnya tidak disimpan di repo.
+- Review kode oleh subagen terpisah: tidak ada temuan kritis atau penting. Dua celah kecil di tes sudah ditutup: penolakan U55 sekarang benar-benar masuk blok, dan U30 punya kasus dengan masa tinjau dan masa putusan berbeda.
+
+## Sepolia sudah memakai Glamsterdam
+
+Menurut pengumuman Ethereum Foundation, Sepolia dijadwalkan pindah ke Glamsterdam pada 6 Oktober 2026 (<https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement>). Desain belum memperhitungkannya. Pada 26 Desember 2026, blok 12415249 di Sepolia sudah memuat kolom `blockAccessListHash` dan `slotNumber`, jadi aturan baru memang aktif. Harga gas saat itu sekitar 0,001 gwei.
+
+- EIP-8037: slot penyimpanan baru dan kode kontrak jauh lebih mahal. Deploy versi 2 naik dari 1,35 juta menjadi 9,44 juta gas, versi 3 dari 1,47 juta menjadi 10,32 juta.
+- EIP-7708: transfer ETH menambah log `Transfer` dari alamat sistem `0xffff...fffe`. Di `buatProyek` dan `ajukanSengketa` log itu mendahului log kontrak.
+- Hardhat 3.25 memakai aturan `osaka` secara bawaan. `amsterdam` tersedia, tetapi masih berlabel percobaan, jadi angka Sepolia bisa sedikit berbeda. Pada proyek pertama di Sepolia, gas deploy dan keenam langkah selain `buatProyek` sama persis dengan simulasi; `buatProyek` berselisih 12 gas (688.853 dibanding 688.841).
+
+## Gas per fungsi, versi 3
+
+Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi yang dipisah di 7.4 dikerjakan di S6.
+
+| Fungsi | osaka: min / median / maks | amsterdam: min / median / maks |
+|---|---|---|
+| Deploy | 1.474.027 | 10.318.875 |
+| `buatProyek` | 144.625 / 144.661 / 161.773 | 591.725 / 591.761 / 689.693 |
+| `terimaPeranPenengah` | 30.858 | 32.058 |
+| `setujuiSyarat` | 31.001 | 32.201 |
+| `batalkanProyek` | 36.110 / 36.110 / 53.210 | 44.510 / 44.510 / 142.430 |
+| `serahkanHasil` | 36.570 / 59.107 / 59.107 | 37.670 / 155.427 / 155.427 |
+| `setujuiHasil` | 41.663 / 58.763 / 84.036 | 50.063 / 147.983 / 261.276 |
+| `klaimSetelahTinjau` | 40.336 / 57.436 / 57.436 | 48.736 / 146.656 / 146.656 |
+| `klaimSetelahTenggat` | 36.205 / 53.305 / 53.305 | 44.605 / 142.525 / 142.525 |
+| `ajukanSengketa` | 41.545 | 55.945 |
+| `putuskanSengketa` | 49.685 / 103.797 / 103.845 | 65.285 / 369.057 / 369.105 |
+| `bagiRataSengketa` | 47.361 / 81.561 / 81.561 | 62.961 / 258.801 / 258.801 |
+| `tarikSaldo` | 32.351 | 40.521 |
+
+Gas versi 2 ada di `data/laporan/140328b/`.
+
+## Sepolia, kontrak lama (versi 2)
 
 Kontrak: [`0x7D48B133139fa4C42d89F15F3Ba830EdfB520668`](https://sepolia.etherscan.io/address/0x7D48B133139fa4C42d89F15F3Ba830EdfB520668#code), blok deploy 12428291, commit `c3c8d53`. Kode terverifikasi di Etherscan. Alamat ada di `deployments/11155111.json`, receipt ada di `data/receipt/11155111-2026-12-28T06-43-15-316Z.json`.
 
@@ -27,49 +80,7 @@ Proyek 1 berstatus `Selesai`. Freelancer menarik 0,01 ETH dan saldo kontrak kemb
 | [`setujuiHasil`](https://sepolia.etherscan.io/tx/0x3ee62c12c58a4c7aac0f67897298a7d4235a34d08498b9caff25aafc96e5396d) | Klien | Berhasil | 147.551 |
 | [`tarikSaldo`](https://sepolia.etherscan.io/tx/0xd4adcaf8588ac288d83960d546a938a84a8300c274c7ca4050f393a163cc4350) | Freelancer | Berhasil | 40.521 |
 
-## Hasil tes
-
-Laporan mentah: `data/laporan/140328b/`, untuk commit `140328b62161162f9c6508b10ae71d2f803c188b`.
-
-- `npx hardhat test`: 339 tes lolos, 0 gagal, 0 dilewati. Semua ID U01 sampai U53 ada.
-- `HARDFORK=amsterdam npx hardhat test`: 338 lolos. Satu lebih sedikit karena tes skrip tidak diulang untuk aturan `osaka`.
-- U44: 12 pasangan berhasil, 78 ditolak `StatusTidakSesuai`.
-- U48: 1.500 langkah acak, seed 20261225, 191 proyek, saldo kontrak kembali 0. Setiap langkah dicocokkan dengan model pembanding di tes. Seed 1, 2, dan 3 juga lolos.
-- Cakupan `FreelanceChain.sol`: 100% baris dan 100% pernyataan.
-- Uji mutasi sekali pakai: 107 perubahan kecil pada kontrak (menghapus pemeriksaan, menggeser batas, membuang syarat atau pernyataan) semuanya membuat tes gagal. U48 tidak ikut dijalankan di sini. Skripnya tidak disimpan di repo.
-- Skrip lokal (`scripts/proyek-normal.ts`): satu proyek normal selesai sampai `tarikSaldo`, di memori dan di `npx hardhat node`.
-- Latihan jalur Sepolia di node lokal ber-chain ID 11155111 dengan aturan `amsterdam`: deploy berhasil, deploy kedua ditolak skrip, dan proyek yang dihentikan paksa di langkah keempat bisa dilanjutkan sampai selesai. Ini latihan lokal, **bukan** hasil Sepolia.
-- Review kode oleh subagen terpisah: tidak ada bug di kontrak. Dua masalah kritis dan empat masalah penting di skrip sudah diperbaiki, masing-masing dengan tes yang gagal lebih dulu.
-
-## Sepolia sudah memakai Glamsterdam
-
-Menurut pengumuman Ethereum Foundation, Sepolia dijadwalkan pindah ke Glamsterdam pada 6 Oktober 2026 (<https://blog.ethereum.org/2026/09/17/glamsterdam-testnet-announcement>). Desain belum memperhitungkannya. Pada 26 Desember 2026, blok 12415249 di Sepolia sudah memuat kolom `blockAccessListHash` dan `slotNumber`, jadi aturan baru memang aktif. Harga gas saat itu sekitar 0,001 gwei.
-
-- EIP-8037: slot penyimpanan baru dan kode kontrak jauh lebih mahal. Deploy naik dari 1,35 juta menjadi 9,44 juta gas.
-- EIP-7708: transfer ETH menambah log `Transfer` dari alamat sistem `0xffff...fffe`. Di `buatProyek` log itu mendahului log kontrak.
-- Hardhat 3.25 memakai aturan `osaka` secara bawaan. `amsterdam` tersedia, tetapi masih berlabel percobaan, jadi angka Sepolia bisa sedikit berbeda. Pada proyek pertama di Sepolia, gas deploy dan keenam langkah selain `buatProyek` sama persis dengan simulasi; `buatProyek` berselisih 12 gas (688.853 dibanding 688.841).
-
-## Gas per fungsi
-
-Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi yang dipisah di 7.4 dikerjakan di S6.
-
-| Fungsi | osaka: min / median / maks | amsterdam: min / median / maks |
-|---|---|---|
-| Deploy | 1.351.193 | 9.439.163 |
-| `buatProyek` | 143.845 / 143.869 / 160.969 | 590.945 / 590.969 / 688.889 |
-| `terimaPeranPenengah` | 30.880 | 32.080 |
-| `setujuiSyarat` | 31.023 | 32.223 |
-| `batalkanProyek` | 36.110 / 53.210 / 53.210 | 44.510 / 142.430 / 142.430 |
-| `serahkanHasil` | 36.594 / 59.131 / 59.131 | 37.694 / 155.451 / 155.451 |
-| `setujuiHasil` | 41.231 / 58.331 / 58.494 | 49.631 / 147.551 / 147.714 |
-| `klaimSetelahTinjau` | 40.358 / 57.458 / 57.458 | 48.758 / 146.678 / 146.678 |
-| `klaimSetelahTenggat` | 36.205 / 53.305 / 53.305 | 44.605 / 142.525 / 142.525 |
-| `ajukanSengketa` | 36.103 | 44.503 |
-| `putuskanSengketa` | 46.215 / 80.403 / 80.451 | 61.815 / 257.643 / 257.691 |
-| `bagiRataSengketa` | 46.175 / 80.375 / 80.375 | 61.775 / 257.615 / 257.615 |
-| `tarikSaldo` | 32.351 | 40.521 |
-
-## Keputusan yang diambil di S4
+## Keputusan yang diambil di S4 dan S4 revisi
 
 1. Konstanta `MIN_MASA`, `MAKS_MASA`, dan `MAKS_TENGGAT` dibuat `private`. Kalau `public`, Solidity menambah tiga fungsi baca di luar 5.1 dan U50 gagal. Akibatnya S5 menyalin angka batasnya ke web.
 2. Hardhat 3.25 hanya melaporkan baris dan pernyataan, tidak ada angka cabang. Karena itu semua penolakan ditulis `if (...) revert X();`: pernyataan `revert` yang terlewati berarti cabang tolaknya terlewati. Syarat gabungan (`||`, `&&`) diperiksa lewat tes dan uji mutasi.
@@ -78,19 +89,21 @@ Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi ya
 5. Batas gas skrip dinaikkan dari 300.000 menjadi 1.000.000. Bagian 5.5 mengizinkannya setelah gas diukur; `buatProyek` memakai sampai 688.889 di `amsterdam`.
 6. Skrip menyimpan transaksi yang sudah ditandatangani sebelum mengirimnya. Deploy atau proyek yang terputus dilanjutkan dengan menjalankan perintah yang sama.
 7. "Orang lain" adalah akun keempat dan deployer adalah akun kelima, supaya U45 membuktikan deployer tidak punya hak khusus.
+8. `MAKS_PERSEN_BIAYA` juga `private`, dengan alasan yang sama seperti nomor 1. S5 menyalin batas 1 sampai 20 ke web.
+9. R3 dan R4 digabung dalam satu commit. Di antara keduanya biaya sudah masuk tetapi belum bisa keluar, jadi tes lain pasti gagal.
+10. Kontrak pembantu `PenerimaBiasa` ditambahkan di `contracts/uji/` untuk U58, karena pembantu lain menolak ETH atau memanggil ulang.
 
 ## Untuk sesi P
 
 - Aturan 7.1 "setiap tes gagal hanya melanggar satu aturan" tidak bisa dipenuhi sepenuhnya di sebagian U35 dan U44. Contoh: pada status `Diserahkan`, `batasPutusan` masih 0, jadi batas waktu putusan juga terhitung lewat. Tesnya tetap benar karena status diperiksa lebih dulu.
-- Batas gas 300.000 di 5.5 dan perkiraan ETH untuk E4 harus dihitung ulang dengan gas `amsterdam`. Makalah wajib menyebut aturan jaringan (hardfork) di setiap tabel gas.
-- Bagian 5.3 "tepat satu event" tetap benar untuk event kontrak, tetapi receipt `buatProyek` dan `tarikSaldo` di Sepolia juga memuat log `Transfer` dari sistem. S5 dan S6 harus menyaring log menurut alamat kontrak.
-- `ajukanSengketa` tidak meminta hash, berbeda dari `setujuiHasil`. Freelancer bisa menyerahkan ulang tepat sebelum sengketa masuk, sehingga yang disengketakan adalah berkas yang belum dilihat klien. Dana tetap aman. Usul: tulis sebagai batasan di dekat A11.
+- Bagian 5.3 "tepat satu event" tetap benar untuk event kontrak, tetapi receipt `buatProyek`, `ajukanSengketa`, dan `tarikSaldo` di Sepolia juga memuat log `Transfer` dari sistem. S5 dan S6 harus menyaring log menurut alamat kontrak.
+- `SengketaDibagiRata` tidak memuat biaya yang kembali ke klien. Web dan skrip S6 mengambil jumlahnya dari `SengketaDiajukan`.
+- Makalah wajib menyebut aturan jaringan (hardfork) di setiap tabel gas.
 - Alasan penolakan dibaca dengan `eth_call` pada keadaan akhir blok. Kalau transaksi lain di blok yang sama mengubah proyek itu, alasannya bisa salah. Tidak berpengaruh pada proyek yang berurutan.
-- Kontrak tidak perlu diubah.
+- Desain versi 3 bisa dikerjakan seperti tertulis; tidak ada bagian yang perlu diubah.
 
 ## Perbaikan kecil yang ditunda
 
-- `masaTinjau` dan `masaPutusan` di fixture sama-sama 3 hari (nilai baku), jadi kalau tertukar di kontrak hanya U48 yang menangkapnya.
 - Penjumlahan hak (`+=`) di `batalkanProyek`, `klaimSetelahTinjau`, `klaimSetelahTenggat`, dan bagian klien di `bagiRataSengketa` hanya dijaga U48.
 - U08 menguji fungsi yang tidak ada dengan mengirim 1 wei, belum dengan 0 wei. U50 sudah memastikan tidak ada fallback.
 
@@ -104,8 +117,8 @@ Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi ya
 
 ## Langkah berikutnya
 
-1. Sesi P: bahas daftar "Untuk sesi P" di atas.
-2. S5: aplikasi web. Alamat kontrak dan blok deploy dibaca dari `deployments/11155111.json`.
-3. Tinggal di Sepolia per 28 Desember 2026: klien 0,020 ETH, freelancer 0,015 ETH, penengah 0,005 ETH, deployer kurang dari 0,01 ETH.
+1. R8: deploy ulang ke Sepolia, verifikasi, satu proyek normal dan satu transaksi ditolak. Paling lambat 5 Januari 2027.
+2. Sesi P: baca berkas ini dan buat prompt S5.
+3. S5: aplikasi web, mulai paling lambat 4 Januari 2027.
 
 Kunci uji ada di `kontrak/.env` di laptop Gilang saja. Kalau file itu hilang, private key bisa disalin lagi dari MetaMask.

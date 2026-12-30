@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import {
-  ALAMAT_NOL, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, NILAI, Status,
+  ALAMAT_NOL, BIAYA, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, NILAI, PERSEN, Status,
   bawaKe, berjalan, buatBaku, dibuat, diserahkan, disengketakan, ditolak, ethers, loadFixture, padaWaktu, pasang, time,
 } from "./bantu.js";
 
@@ -12,7 +12,7 @@ const SEMUA_STATUS: NamaStatus[] = [
 ];
 
 /** Sepuluh fungsi pengubah status, argumen yang sah, dan batas waktu yang membuatnya sah. */
-const FUNGSI: Record<string, { peran: Peran; isi: unknown[]; mulai?: "tenggat" | "batasTinjau" | "batasPutusan" }> = {
+const FUNGSI: Record<string, { peran: Peran; isi: unknown[]; nilai?: bigint; mulai?: "tenggat" | "batasTinjau" | "batasPutusan" }> = {
   terimaPeranPenengah: { peran: "penengah", isi: [] },
   setujuiSyarat: { peran: "freelancer", isi: [] },
   batalkanProyek: { peran: "klien", isi: [] },
@@ -20,7 +20,7 @@ const FUNGSI: Record<string, { peran: Peran; isi: unknown[]; mulai?: "tenggat" |
   setujuiHasil: { peran: "klien", isi: [HASH_A] },
   klaimSetelahTinjau: { peran: "freelancer", isi: [], mulai: "batasTinjau" },
   klaimSetelahTenggat: { peran: "klien", isi: [], mulai: "tenggat" },
-  ajukanSengketa: { peran: "klien", isi: [] },
+  ajukanSengketa: { peran: "klien", isi: [HASH_A], nilai: BIAYA },
   putuskanSengketa: { peran: "penengah", isi: [1n] },
   bagiRataSengketa: { peran: "orangLain", isi: [], mulai: "batasPutusan" },
 };
@@ -41,7 +41,8 @@ const SAH: [string, NamaStatus, NamaStatus, string][] = [
   ["bagiRataSengketa", "Disengketakan", "DibagiRata", "SengketaDibagiRata"],
 ];
 
-const panggil = (kontrak: any, siapa: any, fungsi: string, isi: unknown[]) => kontrak.connect(siapa)[fungsi](...isi);
+const panggil = (kontrak: any, siapa: any, fungsi: string, isi: unknown[]) =>
+  kontrak.connect(siapa)[fungsi](...isi, { value: FUNGSI[fungsi].nilai ?? 0n });
 
 /** Majukan waktu ke batas yang dibutuhkan fungsi, kalau batas itu masih di depan. */
 async function keWaktuSah(kontrak: any, id: bigint, fungsi: string) {
@@ -89,7 +90,9 @@ describe("matriks 10 fungsi x 9 status", () => {
         }
         const [, , akhir, event] = sah;
         const receipt = await (await tx).wait();
-        expect(receipt.logs.map((l: any) => s.kontrak.interface.parseLog(l)!.name)).to.deep.equal([event]);
+        // Di aturan amsterdam, setoran ETH menambah log sistem yang bukan dari kontrak ini.
+        const log = receipt.logs.filter((l: any) => l.address === s.alamat);
+        expect(log.map((l: any) => s.kontrak.interface.parseLog(l)!.name)).to.deep.equal([event]);
         expect((await s.kontrak.ambilProyek(s.id)).status).to.equal(Status[akhir]);
         berhasil++;
       });
@@ -158,7 +161,8 @@ describe("urutan pemeriksaan", () => {
       ["AlamatTidakValid", "PeranGanda", () => ({ freelancer: ALAMAT_NOL, penengah: ALAMAT_NOL })],
       ["PeranGanda", "TenggatTidakValid", (s, t0) => ({ penengah: s.freelancer.address, tenggat: t0 })],
       ["TenggatTidakValid", "MasaTidakValid", (_s, t0) => ({ tenggat: t0, masaTinjau: 0 })],
-      ["MasaTidakValid", "HashKosong", () => ({ masaPutusan: 0, hash: HASH_NOL })],
+      ["MasaTidakValid", "BiayaTidakValid", () => ({ masaPutusan: 0, persen: 0 })],
+      ["BiayaTidakValid", "HashKosong", () => ({ persen: 0, hash: HASH_NOL })],
     ];
     for (const [pertama, kedua, ubah] of pasangan) {
       it(`U46 buatProyek: ${pertama} mendahului ${kedua}`, async () => {
@@ -166,11 +170,11 @@ describe("urutan pemeriksaan", () => {
         const t0 = (await time.latest()) + 100;
         const y = {
           freelancer: s.freelancer.address, penengah: s.penengah.address, tenggat: t0 + HARI,
-          masaTinjau: MASA, masaPutusan: MASA, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah(s, t0),
+          masaTinjau: MASA, masaPutusan: MASA, persen: PERSEN, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah(s, t0),
         };
         await padaWaktu(t0);
         await ditolak(s.kontrak.connect(s.klien).buatProyek(
-          y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.hash, { value: y.nilai },
+          y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.persen, y.hash, { value: y.nilai },
         ), s.kontrak, pertama);
       });
     }
@@ -245,8 +249,20 @@ describe("urutan pemeriksaan", () => {
     const s = await loadFixture(disengketakan);
     await padaWaktu(s.batasTinjau);
     await ditolak(
-      s.kontrak.connect(s.klien).ajukanSengketa(s.id), s.kontrak, "StatusTidakSesuai", [Status.Disengketakan],
+      s.kontrak.connect(s.klien).ajukanSengketa(s.id, HASH_A, { value: BIAYA }), s.kontrak, "StatusTidakSesuai", [Status.Disengketakan],
     );
+  });
+  it("U46 ajukanSengketa: MasaTinjauHabis mendahului HashTidakCocok", async () => {
+    const s = await loadFixture(diserahkan);
+    await padaWaktu(s.batasTinjau);
+    await ditolak(
+      s.kontrak.connect(s.klien).ajukanSengketa(s.id, HASH_B, { value: BIAYA }), s.kontrak,
+      "MasaTinjauHabis", [BigInt(s.batasTinjau)],
+    );
+  });
+  it("U46 ajukanSengketa: HashTidakCocok mendahului BiayaTidakSesuai", async () => {
+    const s = await loadFixture(diserahkan);
+    await ditolak(s.kontrak.connect(s.klien).ajukanSengketa(s.id, HASH_B), s.kontrak, "HashTidakCocok", [HASH_A]);
   });
   it("U46 putuskanSengketa: StatusTidakSesuai mendahului MasaPutusanHabis", async () => {
     const s = await loadFixture(disengketakan);
@@ -278,7 +294,7 @@ describe("urutan pemeriksaan", () => {
     const isi = (fungsi: any, a: any[]) => s.kontrak.interface.encodeFunctionData(fungsi, a);
     const tenggat = (await time.latest()) + HARI;
     await penerima.teruskan(s.alamat, isi("buatProyek",
-      [s.freelancer.address, s.penengah.address, tenggat, MASA, MASA, HASH_DESKRIPSI]), { value: NILAI });
+      [s.freelancer.address, s.penengah.address, tenggat, MASA, MASA, PERSEN, HASH_DESKRIPSI]), { value: NILAI });
     await penerima.teruskan(s.alamat, isi("batalkanProyek", [1n]));
     await penerima.teruskan(s.alamat, isi("tarikSaldo", []));
     // Saat panggilan dalam terjadi, hak penerima sudah 0, jadi kedua aturan dilanggar.

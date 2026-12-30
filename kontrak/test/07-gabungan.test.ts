@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import {
-  HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, MENIT, NILAI, Status,
+  BIAYA, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, MENIT, NILAI, Status,
   buatBaku, diserahkan, disengketakan, ditolak, ethers, loadFixture, padaWaktu, pasang, periksaAkhir, time,
 } from "./bantu.js";
 
@@ -28,7 +28,7 @@ describe("dua proyek bersamaan", () => {
     await langkah(satu.id, () => kontrak.connect(a).serahkanHasil(dua.id, HASH_B));
     await langkah(dua.id, () => kontrak.connect(a).setujuiHasil(satu.id, HASH_A));
     expect([await kontrak.saldoTarik(a.address), await kontrak.saldoTarik(b.address)]).to.deep.equal([0n, 1000n]);
-    await langkah(satu.id, () => kontrak.connect(b).ajukanSengketa(dua.id));
+    await langkah(satu.id, () => kontrak.connect(b).ajukanSengketa(dua.id, HASH_B, { value: 15n }));
     await langkah(satu.id, () => kontrak.connect(c).putuskanSengketa(dua.id, 200n));
 
     // Proyek 2: freelancer a mendapat 200, klien b mendapat 100.
@@ -37,6 +37,8 @@ describe("dua proyek bersamaan", () => {
     expect((await baca(dua.id)).status).to.equal(Status.Diputus);
     await kontrak.connect(a).tarikSaldo();
     await kontrak.connect(b).tarikSaldo();
+    expect(await kontrak.saldoTarik(c.address)).to.equal(15n);
+    await kontrak.connect(c).tarikSaldo();
     expect(await ethers.provider.getBalance(alamat)).to.equal(0n);
   });
 });
@@ -45,13 +47,13 @@ describe("batas perlindungan", () => {
   it("U52 penengah bisa memutus 0 untuk freelancer walaupun hasilnya baik", async () => {
     const s = await loadFixture(disengketakan);
     await s.kontrak.connect(s.penengah).putuskanSengketa(s.id, 0n);
-    await periksaAkhir(s, Status.Diputus, 0n, NILAI);
+    await periksaAkhir(s, Status.Diputus, 0n, NILAI, BIAYA);
     await ditolak(s.kontrak.connect(s.freelancer).tarikSaldo(), s.kontrak, "SaldoKosong");
   });
   it("U53 klien yang lalai tetap membayar penuh walaupun berkasnya asal-asalan", async () => {
     const s = await loadFixture(diserahkan);
     await padaWaktu(s.batasTinjau);
-    await ditolak(s.kontrak.connect(s.klien).ajukanSengketa(s.id), s.kontrak, "MasaTinjauHabis", [BigInt(s.batasTinjau)]);
+    await ditolak(s.kontrak.connect(s.klien).ajukanSengketa(s.id, HASH_A, { value: BIAYA }), s.kontrak, "MasaTinjauHabis", [BigInt(s.batasTinjau)]);
     await s.kontrak.connect(s.freelancer).klaimSetelahTinjau(s.id);
     await periksaAkhir(s, Status.Selesai, NILAI, 0n);
   });
@@ -76,7 +78,7 @@ function pembangkit(seed: number) {
 
 type Catatan = {
   klien: number; freelancer: number; penengah: number; nilai: bigint; status: bigint; siap: boolean;
-  tenggat: number; masaTinjau: number; masaPutusan: number; batasTinjau: number; batasPutusan: number; hash: string;
+  tenggat: number; masaTinjau: number; masaPutusan: number; persen: number; batasTinjau: number; batasPutusan: number; hash: string;
 };
 type Tolak = [error: string, isi: unknown[]];
 
@@ -84,6 +86,8 @@ type Tolak = [error: string, isi: unknown[]];
 class Model {
   proyek: Catatan[] = [];
   hak: bigint[];
+  /** Berapa kali biaya sampai ke tiap tujuan. */
+  tujuanBiaya = { penengah: 0, klien: 0 };
   constructor(jumlahAkun: number) {
     this.hak = Array(jumlahAkun).fill(0n);
   }
@@ -115,7 +119,13 @@ class Model {
     }
     if (!status.includes(p.status)) return ["StatusTidakSesuai", [p.status]];
 
+    const biaya = (p.nilai * BigInt(p.persen)) / 100n;
     const tutup = (akhir: bigint, freelancer: bigint) => {
+      if (p.status === S.Disengketakan) {
+        const tujuan = kini < p.batasPutusan ? "penengah" : "klien";
+        this.hak[p[tujuan]] += biaya;
+        this.tujuanBiaya[tujuan]++;
+      }
       p.status = akhir;
       this.hak[p.freelancer] += freelancer;
       this.hak[p.klien] += p.nilai - freelancer;
@@ -151,6 +161,8 @@ class Model {
         return tutup(S.Dikembalikan, 0n);
       case "ajukanSengketa":
         if (kini >= p.batasTinjau) return ["MasaTinjauHabis", [BigInt(p.batasTinjau)]];
+        if (isi.hash !== p.hash) return ["HashTidakCocok", [p.hash]];
+        if (isi.setoran !== biaya) return ["BiayaTidakSesuai", [biaya]];
         p.status = S.Disengketakan;
         p.batasPutusan = kini + p.masaPutusan;
         return null;
@@ -178,6 +190,7 @@ describe("urutan acak", () => {
     const bulat = (min: number, maks: number) => min + Math.floor(acak() * (maks - min + 1));
     const pilih = <T>(isi: readonly T[]): T => isi[bulat(0, isi.length - 1)];
     const hitung: Record<string, { berhasil: number; ditolak: number }> = {};
+    const tolakSengketa = new Set<string>();
     let kini = await time.latest();
 
     /** Aturan akuntansi 4.1 dari data kontrak, lalu cocokkan dengan model. */
@@ -195,13 +208,15 @@ describe("urutan acak", () => {
         klien: alamatAkun[m.klien], freelancer: alamatAkun[m.freelancer], penengah: alamatAkun[m.penengah],
         nilai: m.nilai, status: m.status, penengahSiap: m.siap, tenggat: BigInt(m.tenggat),
         masaTinjau: BigInt(m.masaTinjau), masaPutusan: BigInt(m.masaPutusan), batasTinjau: BigInt(m.batasTinjau),
-        batasPutusan: BigInt(m.batasPutusan), hashDeskripsi: HASH_DESKRIPSI, hashHasil: m.hash,
+        batasPutusan: BigInt(m.batasPutusan), persenBiaya: BigInt(m.persen), hashDeskripsi: HASH_DESKRIPSI, hashHasil: m.hash,
       });
     };
 
-    const kirim = async (fungsi: string, siapa: number, id: number, isi?: unknown) => {
+    const kirim = async (fungsi: string, siapa: number, id: number, isi?: any) => {
       await padaWaktu(kini);
-      const argumen = fungsi === "tarikSaldo" ? [] : isi === undefined ? [id] : [id, isi];
+      const argumen = fungsi === "tarikSaldo" ? []
+        : fungsi === "ajukanSengketa" ? [id, isi.hash, { value: isi.setoran }]
+        : isi === undefined ? [id] : [id, isi];
       const tx = (kontrak.connect(akun[siapa]) as any)[fungsi](...argumen);
       const tolak = model.jalankan(fungsi, siapa, id, isi, kini);
       hitung[fungsi] ??= { berhasil: 0, ditolak: 0 };
@@ -211,20 +226,31 @@ describe("urutan acak", () => {
       } else {
         await ditolak(tx, kontrak, ...tolak);
         hitung[fungsi].ditolak++;
+        if (fungsi === "ajukanSengketa") tolakSengketa.add(tolak[0]);
       }
     };
 
     const buat = async () => {
       const [k, f, p] = akun.map((_, i) => ({ i, urut: acak() })).sort((x, y) => x.urut - y.urut).map((x) => x.i);
-      const nilai = BigInt(bulat(1, 1_000_000));
+      // Sebagian nilai dan persen sengaja di sekitar batas, supaya BiayaTidakValid ikut teruji.
+      const nilai = BigInt(acak() < 0.2 ? bulat(1, 200) : bulat(1, 1_000_000));
+      const persen = bulat(0, 21);
       const tenggat = kini + bulat(10 * MENIT, 3 * HARI);
       const [masaTinjau, masaPutusan] = [bulat(2 * MENIT, 2 * HARI), bulat(2 * MENIT, 2 * HARI)];
       await padaWaktu(kini);
-      await kontrak.connect(akun[k]).buatProyek(
-        akun[f].address, akun[p].address, tenggat, masaTinjau, masaPutusan, HASH_DESKRIPSI, { value: nilai },
+      const tx = kontrak.connect(akun[k]).buatProyek(
+        akun[f].address, akun[p].address, tenggat, masaTinjau, masaPutusan, persen, HASH_DESKRIPSI, { value: nilai },
       );
+      hitung.buatProyek ??= { berhasil: 0, ditolak: 0 };
+      if (persen < 1 || persen > 20 || nilai * BigInt(persen) < 100n) {
+        await ditolak(tx, kontrak, "BiayaTidakValid");
+        hitung.buatProyek.ditolak++;
+        return;
+      }
+      await tx;
+      hitung.buatProyek.berhasil++;
       model.proyek.push({
-        klien: k, freelancer: f, penengah: p, nilai, status: Status.Dibuat, siap: false, tenggat, masaTinjau, masaPutusan,
+        klien: k, freelancer: f, penengah: p, nilai, status: Status.Dibuat, siap: false, tenggat, masaTinjau, masaPutusan, persen,
         batasTinjau: 0, batasPutusan: 0, hash: HASH_NOL,
       });
     };
@@ -244,7 +270,7 @@ describe("urutan acak", () => {
         ["ajukanSengketa", "klien"], ["ajukanSengketa", "klien"], ["ajukanSengketa", "klien"],
       ],
       [String(Status.Disengketakan)]: [
-        ["setujuiHasil", "klien"], ["putuskanSengketa", "penengah"], ["putuskanSengketa", "penengah"],
+        ["setujuiHasil", "klien", "batasPutusan"], ["putuskanSengketa", "penengah"], ["putuskanSengketa", "penengah"],
         ["bagiRataSengketa", null, "batasPutusan"],
       ],
     };
@@ -255,6 +281,13 @@ describe("urutan acak", () => {
     const isiAcak = (fungsi: string, p?: Catatan) => {
       if (fungsi === "serahkanHasil") return pilih([HASH_A, HASH_B, HASH_A, HASH_B, HASH_NOL]);
       if (fungsi === "setujuiHasil") return pilih([p?.hash ?? HASH_A, p?.hash ?? HASH_A, HASH_A]);
+      if (fungsi === "ajukanSengketa") {
+        const biaya = p === undefined ? 1n : (p.nilai * BigInt(p.persen)) / 100n;
+        return {
+          hash: pilih([p?.hash ?? HASH_A, p?.hash ?? HASH_A, p?.hash ?? HASH_A, HASH_A]),
+          setoran: pilih([biaya, biaya, biaya, biaya, biaya - 1n, biaya + 1n]),
+        };
+      }
       if (fungsi === "putuskanSengketa") return BigInt(bulat(0, Number(p?.nilai ?? 1n) + 1));
       return undefined;
     };
@@ -292,12 +325,15 @@ describe("urutan acak", () => {
     }
     for (let id = 1; id <= model.proyek.length; id++) await periksaProyek(id, "sesudah urutan acak");
 
-    if (process.env.RINCIAN_U48) console.log(JSON.stringify({ seed: SEED, langkah: LANGKAH, proyek: model.proyek.length, hitung }, null, 2));
+    if (process.env.RINCIAN_U48) console.log(JSON.stringify({ seed: SEED, langkah: LANGKAH, proyek: model.proyek.length, tujuanBiaya: model.tujuanBiaya, hitung }, null, 2));
     // Urutan acak harus benar-benar menyentuh semua fungsi dan semua status akhir.
-    for (const fungsi of [...SEMUA, "tarikSaldo"]) {
+    for (const fungsi of ["buatProyek", ...SEMUA, "tarikSaldo"]) {
       expect(hitung[fungsi]?.berhasil ?? 0, `${fungsi} berhasil`).to.be.greaterThan(0);
       expect(hitung[fungsi]?.ditolak ?? 0, `${fungsi} ditolak`).to.be.greaterThan(0);
     }
+    expect([...tolakSengketa]).to.include.members(["HashTidakCocok", "BiayaTidakSesuai"]);
+    expect(model.tujuanBiaya.penengah, "biaya ke penengah").to.be.greaterThan(0);
+    expect(model.tujuanBiaya.klien, "biaya ke klien").to.be.greaterThan(0);
     for (const akhir of [Status.Selesai, Status.Dibatalkan, Status.Dikembalikan, Status.Diputus, Status.DibagiRata]) {
       expect(model.proyek.some((p) => p.status === akhir), `status akhir ${akhir}`).to.equal(true);
     }

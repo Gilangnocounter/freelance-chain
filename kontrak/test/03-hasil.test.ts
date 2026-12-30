@@ -69,7 +69,7 @@ describe("setujuiHasil", () => {
   it("U22 klien menyetujui hasil, ETH belum keluar dari kontrak", async () => {
     const s = await loadFixture(diserahkan);
     await expect(s.kontrak.connect(s.klien).setujuiHasil(s.id, HASH_A))
-      .to.emit(s.kontrak, "HasilDisetujui").withArgs(1n, HASH_A, NILAI);
+      .to.emit(s.kontrak, "HasilDisetujui").withArgs(1n, HASH_A, NILAI, 0n);
     await periksaAkhir(s, Status.Selesai, NILAI, 0n);
     expect((await s.kontrak.ambilProyek(s.id)).nilai).to.equal(NILAI);
   });

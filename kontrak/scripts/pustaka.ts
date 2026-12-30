@@ -105,7 +105,7 @@ const LANGKAH: Langkah[] = [
 const BATAS_GAS = 1_000_000n;
 
 /**
- * Satu proyek jalur normal dengan nilai uji demo Sepolia: 0,01 ETH, tenggat 10 menit, masa 3 menit.
+ * Satu proyek jalur normal dengan nilai uji demo Sepolia: 0,01 ETH, tenggat 10 menit, masa 3 menit, biaya penengah 5%.
  * Sebelum klien menyetujui, freelancer mencoba menyetujui hasilnya sendiri dan ditolak.
  * `simpan` dipanggil setiap kali keadaan berubah, termasuk sebelum transaksi dikirim. Keadaan yang belum
  * selesai bisa diberikan lagi lewat `lanjutkan`.
@@ -169,7 +169,7 @@ async function keadaanBaru(provider: Provider, dompet: Dompet, opsi: Opsi): Prom
   const kini = await ulangi(async () => (await provider.getBlock("latest"))!.timestamp, opsi);
   return {
     selesai: false, idProyek: null, deskripsi, berkasHasil, hashHasil: keccak256(toUtf8Bytes(berkasHasil)),
-    syarat: [dompet.freelancer.address, dompet.penengah.address, kini + 600, 180, 180, id(deskripsi)], transaksi: [],
+    syarat: [dompet.freelancer.address, dompet.penengah.address, kini + 600, 180, 180, 5, id(deskripsi)], transaksi: [],
   };
 }
 
