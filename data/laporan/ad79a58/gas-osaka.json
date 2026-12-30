@@ -1,0 +1,269 @@
+{
+  "contracts": {
+    "contracts/FreelanceChain.sol:FreelanceChain": {
+      "sourceName": "contracts/FreelanceChain.sol",
+      "contractName": "FreelanceChain",
+      "proxyChain": [],
+      "deployment": {
+        "min": 1474027,
+        "max": 1474027,
+        "avg": 1474027,
+        "median": 1474027,
+        "count": 30,
+        "runtimeSize": 6467
+      },
+      "functions": {
+        "ajukanSengketa": {
+          "min": 41545,
+          "max": 41545,
+          "avg": 41545,
+          "median": 41545,
+          "count": 83
+        },
+        "ambilProyek": {
+          "min": 36190,
+          "max": 36190,
+          "avg": 36190,
+          "median": 36190,
+          "count": 1855
+        },
+        "bagiRataSengketa": {
+          "min": 47361,
+          "max": 81561,
+          "avg": 78587,
+          "median": 81561,
+          "count": 23
+        },
+        "batalkanProyek": {
+          "min": 36110,
+          "max": 53210,
+          "avg": 43840,
+          "median": 36110,
+          "count": 146
+        },
+        "buatProyek": {
+          "min": 144625,
+          "max": 161773,
+          "avg": 147520,
+          "median": 144661,
+          "count": 251
+        },
+        "jumlahProyek": {
+          "min": 23369,
+          "max": 23369,
+          "avg": 23369,
+          "median": 23369,
+          "count": 45
+        },
+        "klaimSetelahTenggat": {
+          "min": 36205,
+          "max": 53305,
+          "avg": 44954,
+          "median": 53305,
+          "count": 43
+        },
+        "klaimSetelahTinjau": {
+          "min": 40336,
+          "max": 57436,
+          "avg": 50107,
+          "median": 57436,
+          "count": 14
+        },
+        "putuskanSengketa": {
+          "min": 49685,
+          "max": 103845,
+          "avg": 89362,
+          "median": 103797,
+          "count": 39
+        },
+        "saldoTarik": {
+          "min": 23996,
+          "max": 24008,
+          "avg": 24005,
+          "median": 24008,
+          "count": 94
+        },
+        "serahkanHasil": {
+          "min": 36570,
+          "max": 59107,
+          "avg": 56821,
+          "median": 59107,
+          "count": 185
+        },
+        "setujuiHasil": {
+          "min": 41663,
+          "max": 84036,
+          "avg": 57770,
+          "median": 58763,
+          "count": 57
+        },
+        "setujuiSyarat": {
+          "min": 31001,
+          "max": 31001,
+          "avg": 31001,
+          "median": 31001,
+          "count": 228
+        },
+        "tarikSaldo": {
+          "min": 32351,
+          "max": 32351,
+          "avg": 32351,
+          "median": 32351,
+          "count": 104
+        },
+        "terimaPeranPenengah": {
+          "min": 30858,
+          "max": 30858,
+          "avg": 30858,
+          "median": 30858,
+          "count": 284
+        }
+      }
+    },
+    "contracts/uji/PemaksaEth.sol:PemaksaEth": {
+      "sourceName": "contracts/uji/PemaksaEth.sol",
+      "contractName": "PemaksaEth",
+      "proxyChain": [],
+      "deployment": {
+        "min": 62564,
+        "max": 62564,
+        "avg": 62564,
+        "median": 62564,
+        "count": 1,
+        "runtimeSize": 0
+      },
+      "functions": null
+    },
+    "contracts/uji/PembacaSemua.sol:PembacaSemua": {
+      "sourceName": "contracts/uji/PembacaSemua.sol",
+      "contractName": "PembacaSemua",
+      "proxyChain": [],
+      "deployment": {
+        "min": 455749,
+        "max": 455749,
+        "avg": 455749,
+        "median": 455749,
+        "count": 1,
+        "runtimeSize": 1861
+      },
+      "functions": {
+        "ringkas": {
+          "min": 64177,
+          "max": 3514216,
+          "avg": 1805448,
+          "median": 1780989,
+          "count": 1508
+        }
+      }
+    },
+    "contracts/uji/PenerimaBiasa.sol:PenerimaBiasa": {
+      "sourceName": "contracts/uji/PenerimaBiasa.sol",
+      "contractName": "PenerimaBiasa",
+      "proxyChain": [],
+      "deployment": {
+        "min": 139319,
+        "max": 139319,
+        "avg": 139319,
+        "median": 139319,
+        "count": 1,
+        "runtimeSize": 398
+      },
+      "functions": {
+        "teruskan": {
+          "min": 34918,
+          "max": 107911,
+          "avg": 59763,
+          "median": 36460,
+          "count": 3
+        }
+      }
+    },
+    "contracts/uji/PenerimaMenolak.sol:PenerimaMenolak": {
+      "sourceName": "contracts/uji/PenerimaMenolak.sol",
+      "contractName": "PenerimaMenolak",
+      "proxyChain": [],
+      "deployment": {
+        "min": 144319,
+        "max": 144319,
+        "avg": 144319,
+        "median": 144319,
+        "count": 3,
+        "runtimeSize": 421
+      },
+      "functions": {
+        "teruskan": {
+          "min": 34918,
+          "max": 172626,
+          "avg": 91942,
+          "median": 80111,
+          "count": 4
+        }
+      }
+    },
+    "contracts/uji/PenerimaPanggilUlang.sol:PenerimaPanggilUlang": {
+      "sourceName": "contracts/uji/PenerimaPanggilUlang.sol",
+      "contractName": "PenerimaPanggilUlang",
+      "proxyChain": [],
+      "deployment": {
+        "min": 433671,
+        "max": 433683,
+        "avg": 433679,
+        "median": 433683,
+        "count": 3,
+        "runtimeSize": 1649
+      },
+      "functions": {
+        "errorPanggilanDalam": {
+          "min": 24207,
+          "max": 24207,
+          "avg": 24207,
+          "median": 24207,
+          "count": 2
+        },
+        "hakSaatMenerima": {
+          "min": 23391,
+          "max": 23391,
+          "avg": 23391,
+          "median": 23391,
+          "count": 2
+        },
+        "jumlahMasuk": {
+          "min": 23312,
+          "max": 23312,
+          "avg": 23312,
+          "median": 23312,
+          "count": 1
+        },
+        "teruskan": {
+          "min": 35083,
+          "max": 172648,
+          "avg": 74098,
+          "median": 63195,
+          "count": 8
+        }
+      }
+    },
+    "contracts/uji/PenerimaPenghabisGas.sol:PenerimaPenghabisGas": {
+      "sourceName": "contracts/uji/PenerimaPenghabisGas.sol",
+      "contractName": "PenerimaPenghabisGas",
+      "proxyChain": [],
+      "deployment": {
+        "min": 139343,
+        "max": 139343,
+        "avg": 139343,
+        "median": 139343,
+        "count": 2,
+        "runtimeSize": 398
+      },
+      "functions": {
+        "teruskan": {
+          "min": 34918,
+          "max": 172626,
+          "avg": 91942,
+          "median": 80111,
+          "count": 4
+        }
+      }
+    }
+  }
+}
