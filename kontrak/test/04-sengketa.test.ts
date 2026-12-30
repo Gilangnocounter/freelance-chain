@@ -221,4 +221,14 @@ describe("tujuan biaya penengah", () => {
     await s.kontrak.connect(s.penengah).putuskanSengketa(s.id, 0n);
     expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(500_000_000_000_050n);
   });
+  it("U56 biaya yang kembali ditambahkan ke hak klien yang sudah ada", async () => {
+    const s = await loadFixture(disengketakan);
+    const kedua = { ...s, ...(await buatBaku(s.kontrak, s.klien, s.freelancer, s.penengah, 1_000n)) };
+    await bawaKe(kedua, Status.Disengketakan);
+    await padaWaktu((await s.kontrak.ambilProyek(kedua.id)).batasPutusan);
+    await s.kontrak.connect(s.klien).setujuiHasil(kedua.id, HASH_A);
+    await s.kontrak.connect(s.klien).setujuiHasil(s.id, HASH_A);
+    expect(await s.kontrak.saldoTarik(s.klien.address)).to.equal(500_000_000_000_050n);
+    expect(await s.kontrak.saldoTarik(s.penengah.address)).to.equal(0n);
+  });
 });
