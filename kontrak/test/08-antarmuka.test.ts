@@ -9,7 +9,7 @@ const FUNGSI_51 = [
   "ajukanSengketa(uint256 id) nonpayable",
   "bagiRataSengketa(uint256 id) nonpayable",
   "batalkanProyek(uint256 id) nonpayable",
-  "buatProyek(address freelancer, address penengah, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, bytes32 hashDeskripsi) payable",
+  "buatProyek(address freelancer, address penengah, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, uint8 persenBiaya, bytes32 hashDeskripsi) payable",
   "jumlahProyek() view",
   "klaimSetelahTenggat(uint256 id) nonpayable",
   "klaimSetelahTinjau(uint256 id) nonpayable",
@@ -28,7 +28,7 @@ const EVENT_53 = [
   "HasilDisetujui(uint256 indexed id, bytes32 indexed hashHasil, uint256 nilai)",
   "PenengahSiap(uint256 indexed id, address indexed penengah)",
   "ProyekDibatalkan(uint256 indexed id, uint256 nilai)",
-  "ProyekDibuat(uint256 id, address indexed klien, address indexed freelancer, address indexed penengah, uint256 nilai, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, bytes32 hashDeskripsi)",
+  "ProyekDibuat(uint256 id, address indexed klien, address indexed freelancer, address indexed penengah, uint256 nilai, uint40 tenggat, uint32 masaTinjau, uint32 masaPutusan, uint8 persenBiaya, bytes32 hashDeskripsi)",
   "SaldoDitarik(address indexed penerima, uint256 nominal)",
   "SengketaDiajukan(uint256 indexed id, uint40 batasPutusan)",
   "SengketaDibagiRata(uint256 indexed id, uint256 bagianFreelancer, uint256 bagianKlien, address pemanggil)",
@@ -36,7 +36,7 @@ const EVENT_53 = [
   "SyaratDisetujui(uint256 indexed id, address indexed freelancer)",
 ];
 const ERROR_54 = [
-  "AlamatTidakValid()", "BagianMelebihiNilai(uint256 bagian, uint256 nilai)", "BukanFreelancer()", "BukanKlien()",
+  "AlamatTidakValid()", "BagianMelebihiNilai(uint256 bagian, uint256 nilai)", "BiayaTidakValid()", "BukanFreelancer()", "BukanKlien()",
   "BukanPenengah()", "HashKosong()", "HashTidakCocok(bytes32 tercatat)", "MasaPutusanBelumHabis(uint40 batasPutusan)",
   "MasaPutusanHabis(uint40 batasPutusan)", "MasaTidakValid()", "MasaTinjauBelumHabis(uint40 batasTinjau)",
   "MasaTinjauHabis(uint40 batasTinjau)", "NilaiNol()", "PenengahBelumSiap()", "PenengahSudahSiap()", "PeranGanda()",

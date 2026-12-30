@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import {
-  ALAMAT_NOL, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, NILAI, Status,
+  ALAMAT_NOL, HARI, HASH_A, HASH_B, HASH_DESKRIPSI, HASH_NOL, MASA, NILAI, PERSEN, Status,
   bawaKe, berjalan, buatBaku, dibuat, diserahkan, disengketakan, ditolak, ethers, loadFixture, padaWaktu, pasang, time,
 } from "./bantu.js";
 
@@ -158,7 +158,8 @@ describe("urutan pemeriksaan", () => {
       ["AlamatTidakValid", "PeranGanda", () => ({ freelancer: ALAMAT_NOL, penengah: ALAMAT_NOL })],
       ["PeranGanda", "TenggatTidakValid", (s, t0) => ({ penengah: s.freelancer.address, tenggat: t0 })],
       ["TenggatTidakValid", "MasaTidakValid", (_s, t0) => ({ tenggat: t0, masaTinjau: 0 })],
-      ["MasaTidakValid", "HashKosong", () => ({ masaPutusan: 0, hash: HASH_NOL })],
+      ["MasaTidakValid", "BiayaTidakValid", () => ({ masaPutusan: 0, persen: 0 })],
+      ["BiayaTidakValid", "HashKosong", () => ({ persen: 0, hash: HASH_NOL })],
     ];
     for (const [pertama, kedua, ubah] of pasangan) {
       it(`U46 buatProyek: ${pertama} mendahului ${kedua}`, async () => {
@@ -166,11 +167,11 @@ describe("urutan pemeriksaan", () => {
         const t0 = (await time.latest()) + 100;
         const y = {
           freelancer: s.freelancer.address, penengah: s.penengah.address, tenggat: t0 + HARI,
-          masaTinjau: MASA, masaPutusan: MASA, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah(s, t0),
+          masaTinjau: MASA, masaPutusan: MASA, persen: PERSEN, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah(s, t0),
         };
         await padaWaktu(t0);
         await ditolak(s.kontrak.connect(s.klien).buatProyek(
-          y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.hash, { value: y.nilai },
+          y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.persen, y.hash, { value: y.nilai },
         ), s.kontrak, pertama);
       });
     }
@@ -278,7 +279,7 @@ describe("urutan pemeriksaan", () => {
     const isi = (fungsi: any, a: any[]) => s.kontrak.interface.encodeFunctionData(fungsi, a);
     const tenggat = (await time.latest()) + HARI;
     await penerima.teruskan(s.alamat, isi("buatProyek",
-      [s.freelancer.address, s.penengah.address, tenggat, MASA, MASA, HASH_DESKRIPSI]), { value: NILAI });
+      [s.freelancer.address, s.penengah.address, tenggat, MASA, MASA, PERSEN, HASH_DESKRIPSI]), { value: NILAI });
     await penerima.teruskan(s.alamat, isi("batalkanProyek", [1n]));
     await penerima.teruskan(s.alamat, isi("tarikSaldo", []));
     // Saat panggilan dalam terjadi, hak penerima sudah 0, jadi kedua aturan dilanggar.

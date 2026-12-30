@@ -76,7 +76,7 @@ function pembangkit(seed: number) {
 
 type Catatan = {
   klien: number; freelancer: number; penengah: number; nilai: bigint; status: bigint; siap: boolean;
-  tenggat: number; masaTinjau: number; masaPutusan: number; batasTinjau: number; batasPutusan: number; hash: string;
+  tenggat: number; masaTinjau: number; masaPutusan: number; persen: number; batasTinjau: number; batasPutusan: number; hash: string;
 };
 type Tolak = [error: string, isi: unknown[]];
 
@@ -195,7 +195,7 @@ describe("urutan acak", () => {
         klien: alamatAkun[m.klien], freelancer: alamatAkun[m.freelancer], penengah: alamatAkun[m.penengah],
         nilai: m.nilai, status: m.status, penengahSiap: m.siap, tenggat: BigInt(m.tenggat),
         masaTinjau: BigInt(m.masaTinjau), masaPutusan: BigInt(m.masaPutusan), batasTinjau: BigInt(m.batasTinjau),
-        batasPutusan: BigInt(m.batasPutusan), hashDeskripsi: HASH_DESKRIPSI, hashHasil: m.hash,
+        batasPutusan: BigInt(m.batasPutusan), persenBiaya: BigInt(m.persen), hashDeskripsi: HASH_DESKRIPSI, hashHasil: m.hash,
       });
     };
 
@@ -216,15 +216,25 @@ describe("urutan acak", () => {
 
     const buat = async () => {
       const [k, f, p] = akun.map((_, i) => ({ i, urut: acak() })).sort((x, y) => x.urut - y.urut).map((x) => x.i);
-      const nilai = BigInt(bulat(1, 1_000_000));
+      // Sebagian nilai dan persen sengaja di sekitar batas, supaya BiayaTidakValid ikut teruji.
+      const nilai = BigInt(acak() < 0.2 ? bulat(1, 200) : bulat(1, 1_000_000));
+      const persen = bulat(0, 21);
       const tenggat = kini + bulat(10 * MENIT, 3 * HARI);
       const [masaTinjau, masaPutusan] = [bulat(2 * MENIT, 2 * HARI), bulat(2 * MENIT, 2 * HARI)];
       await padaWaktu(kini);
-      await kontrak.connect(akun[k]).buatProyek(
-        akun[f].address, akun[p].address, tenggat, masaTinjau, masaPutusan, HASH_DESKRIPSI, { value: nilai },
+      const tx = kontrak.connect(akun[k]).buatProyek(
+        akun[f].address, akun[p].address, tenggat, masaTinjau, masaPutusan, persen, HASH_DESKRIPSI, { value: nilai },
       );
+      hitung.buatProyek ??= { berhasil: 0, ditolak: 0 };
+      if (persen < 1 || persen > 20 || nilai * BigInt(persen) < 100n) {
+        await ditolak(tx, kontrak, "BiayaTidakValid");
+        hitung.buatProyek.ditolak++;
+        return;
+      }
+      await tx;
+      hitung.buatProyek.berhasil++;
       model.proyek.push({
-        klien: k, freelancer: f, penengah: p, nilai, status: Status.Dibuat, siap: false, tenggat, masaTinjau, masaPutusan,
+        klien: k, freelancer: f, penengah: p, nilai, status: Status.Dibuat, siap: false, tenggat, masaTinjau, masaPutusan, persen,
         batasTinjau: 0, batasPutusan: 0, hash: HASH_NOL,
       });
     };
@@ -294,7 +304,7 @@ describe("urutan acak", () => {
 
     if (process.env.RINCIAN_U48) console.log(JSON.stringify({ seed: SEED, langkah: LANGKAH, proyek: model.proyek.length, hitung }, null, 2));
     // Urutan acak harus benar-benar menyentuh semua fungsi dan semua status akhir.
-    for (const fungsi of [...SEMUA, "tarikSaldo"]) {
+    for (const fungsi of ["buatProyek", ...SEMUA, "tarikSaldo"]) {
       expect(hitung[fungsi]?.berhasil ?? 0, `${fungsi} berhasil`).to.be.greaterThan(0);
       expect(hitung[fungsi]?.ditolak ?? 0, `${fungsi} ditolak`).to.be.greaterThan(0);
     }

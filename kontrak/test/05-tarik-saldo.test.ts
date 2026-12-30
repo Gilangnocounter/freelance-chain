@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import {
-  HARI, HASH_A, HASH_DESKRIPSI, MASA, NILAI, Status,
+  HARI, HASH_A, HASH_DESKRIPSI, MASA, NILAI, PERSEN, Status,
   bawaKe, buatBaku, dibuat, ditolak, ethers, loadFixture, pasang, time,
 } from "./bantu.js";
 
@@ -31,12 +31,12 @@ describe("tarikSaldo", () => {
   it("U39 menarik hak dari dua proyek sekaligus", async () => {
     const s = await loadFixture(selesai);
     const { kontrak, klien, freelancer, penengah } = s;
-    const kedua = await buatBaku(kontrak, klien, freelancer, penengah, 7n);
+    const kedua = await buatBaku(kontrak, klien, freelancer, penengah, 27n);
     await bawaKe({ ...s, ...kedua }, Status.Selesai);
     const tx = kontrak.connect(freelancer).tarikSaldo();
-    await expect(tx).to.emit(kontrak, "SaldoDitarik").withArgs(freelancer.address, 10_000_000_000_000_007n);
+    await expect(tx).to.emit(kontrak, "SaldoDitarik").withArgs(freelancer.address, 10_000_000_000_000_027n);
     await expect(tx).to.changeEtherBalances(
-      ethers, [kontrak, freelancer], [-10_000_000_000_000_007n, 10_000_000_000_000_007n],
+      ethers, [kontrak, freelancer], [-10_000_000_000_000_027n, 10_000_000_000_000_027n],
     );
     expect(await kontrak.saldoTarik(freelancer.address)).to.equal(0n);
   });
@@ -60,7 +60,7 @@ describe("tarikSaldo", () => {
       const alamatKlien = await klien.getAddress();
       const tenggat = (await time.latest()) + 7 * HARI;
       await lewat(klien, kontrak, "buatProyek",
-        [freelancer.address, penengah.address, tenggat, MASA, MASA, HASH_DESKRIPSI], { value: NILAI });
+        [freelancer.address, penengah.address, tenggat, MASA, MASA, PERSEN, HASH_DESKRIPSI], { value: NILAI });
       expect((await kontrak.ambilProyek(1)).klien).to.equal(alamatKlien);
       await kontrak.connect(penengah).terimaPeranPenengah(1);
       await kontrak.connect(freelancer).setujuiSyarat(1);

@@ -10,6 +10,7 @@ export const MENIT = 60;
 export const HARI = 86_400;
 export const NILAI = 10_000_000_000_000_000n; // 0,01 ETH
 export const MASA = 3 * HARI;
+export const PERSEN = 5;
 export const HASH_DESKRIPSI = "0x" + "d1".repeat(32);
 export const HASH_A = "0x" + "a1".repeat(32);
 export const HASH_B = "0x" + "b2".repeat(32);
@@ -58,7 +59,7 @@ export async function buatBaku(
   const t0 = (await time.latest()) + 100;
   const tenggat = t0 + 7 * HARI;
   await padaWaktu(t0);
-  await kontrak.connect(klien).buatProyek(freelancer, penengah, tenggat, MASA, MASA, HASH_DESKRIPSI, { value: nilai });
+  await kontrak.connect(klien).buatProyek(freelancer, penengah, tenggat, MASA, MASA, PERSEN, HASH_DESKRIPSI, { value: nilai });
   return { id: await kontrak.jumlahProyek(), tenggat };
 }
 

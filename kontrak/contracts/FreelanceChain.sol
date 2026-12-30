@@ -32,6 +32,7 @@ contract FreelanceChain is ReentrancyGuard {
         address penengah;
         uint40 batasTinjau;
         uint40 batasPutusan;
+        uint8 persenBiaya;
         uint256 nilai;
         bytes32 hashDeskripsi;
         bytes32 hashHasil;
@@ -46,6 +47,7 @@ contract FreelanceChain is ReentrancyGuard {
         uint40 tenggat,
         uint32 masaTinjau,
         uint32 masaPutusan,
+        uint8 persenBiaya,
         bytes32 hashDeskripsi
     );
     event PenengahSiap(uint256 indexed id, address indexed penengah);
@@ -65,6 +67,7 @@ contract FreelanceChain is ReentrancyGuard {
     error PeranGanda();
     error TenggatTidakValid();
     error MasaTidakValid();
+    error BiayaTidakValid();
     error HashKosong();
     error BukanKlien();
     error BukanFreelancer();
@@ -87,6 +90,7 @@ contract FreelanceChain is ReentrancyGuard {
     uint32 private constant MIN_MASA = 2 minutes;
     uint32 private constant MAKS_MASA = 30 days;
     uint40 private constant MAKS_TENGGAT = 365 days;
+    uint8 private constant MAKS_PERSEN_BIAYA = 20;
 
     uint256 public jumlahProyek;
     mapping(address => uint256) public saldoTarik;
@@ -98,6 +102,7 @@ contract FreelanceChain is ReentrancyGuard {
         uint40 tenggat,
         uint32 masaTinjau,
         uint32 masaPutusan,
+        uint8 persenBiaya,
         bytes32 hashDeskripsi
     ) external payable returns (uint256 id) {
         if (msg.value == 0) revert NilaiNol();
@@ -107,6 +112,8 @@ contract FreelanceChain is ReentrancyGuard {
         if (tenggat <= block.timestamp || tenggat > block.timestamp + MAKS_TENGGAT) revert TenggatTidakValid();
         if (masaTinjau < MIN_MASA || masaTinjau > MAKS_MASA) revert MasaTidakValid();
         if (masaPutusan < MIN_MASA || masaPutusan > MAKS_MASA) revert MasaTidakValid();
+        // Biaya minimal 1 wei, jadi persen 0 ikut tertolak di sini.
+        if (persenBiaya > MAKS_PERSEN_BIAYA || _biaya(msg.value, persenBiaya) == 0) revert BiayaTidakValid();
         if (hashDeskripsi == bytes32(0)) revert HashKosong();
 
         id = ++jumlahProyek;
@@ -118,11 +125,21 @@ contract FreelanceChain is ReentrancyGuard {
         p.masaTinjau = masaTinjau;
         p.masaPutusan = masaPutusan;
         p.penengah = penengah;
+        p.persenBiaya = persenBiaya;
         p.nilai = msg.value;
         p.hashDeskripsi = hashDeskripsi;
 
         emit ProyekDibuat(
-            id, msg.sender, freelancer, penengah, msg.value, tenggat, masaTinjau, masaPutusan, hashDeskripsi
+            id,
+            msg.sender,
+            freelancer,
+            penengah,
+            msg.value,
+            tenggat,
+            masaTinjau,
+            masaPutusan,
+            persenBiaya,
+            hashDeskripsi
         );
     }
 
@@ -268,6 +285,11 @@ contract FreelanceChain is ReentrancyGuard {
     function _ambilSebagaiPenengah(uint256 id) private view returns (Proyek storage p) {
         p = _ambil(id);
         if (msg.sender != p.penengah) revert BukanPenengah();
+    }
+
+    /// @dev Biaya penengah, dibulatkan ke bawah.
+    function _biaya(uint256 nilai, uint8 persenBiaya) private pure returns (uint256) {
+        return nilai * persenBiaya / 100;
     }
 
     function _wajibStatus(Proyek storage p, Status wajib) private view {

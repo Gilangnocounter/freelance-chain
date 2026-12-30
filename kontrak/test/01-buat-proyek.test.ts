@@ -1,12 +1,12 @@
 import { expect } from "chai";
 import {
-  ALAMAT_NOL, HARI, HASH_DESKRIPSI, HASH_NOL, MASA, MENIT, NILAI, Status,
+  ALAMAT_NOL, HARI, HASH_DESKRIPSI, HASH_NOL, MASA, MENIT, NILAI, PERSEN, Status,
   ditolak, ethers, loadFixture, padaWaktu, pasang, time,
 } from "./bantu.js";
 
 type Syarat = {
   freelancer: string; penengah: string; tenggat: number;
-  masaTinjau: number; masaPutusan: number; hash: string; nilai: bigint;
+  masaTinjau: number; masaPutusan: number; persen: number; hash: string; nilai: bigint;
 };
 
 /** Kontrak kosong, syarat baku, dan waktu blok `t0` untuk transaksi pembuatan. */
@@ -16,11 +16,11 @@ async function siap() {
   const buat = async (ubah: Partial<Syarat> = {}) => {
     const y: Syarat = {
       freelancer: s.freelancer.address, penengah: s.penengah.address, tenggat: t0 + 7 * HARI,
-      masaTinjau: MASA, masaPutusan: MASA, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah,
+      masaTinjau: MASA, masaPutusan: MASA, persen: PERSEN, hash: HASH_DESKRIPSI, nilai: NILAI, ...ubah,
     };
     await padaWaktu(t0);
     return s.kontrak.connect(s.klien).buatProyek(
-      y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.hash, { value: y.nilai },
+      y.freelancer, y.penengah, y.tenggat, y.masaTinjau, y.masaPutusan, y.persen, y.hash, { value: y.nilai },
     );
   };
   return { ...s, t0, buat };
@@ -32,14 +32,14 @@ describe("buatProyek", () => {
     const tenggat = BigInt(t0 + 604_800);
 
     await expect(buat()).to.emit(kontrak, "ProyekDibuat").withArgs(
-      1n, klien.address, freelancer.address, penengah.address, NILAI, tenggat, 259_200n, 259_200n, HASH_DESKRIPSI,
+      1n, klien.address, freelancer.address, penengah.address, NILAI, tenggat, 259_200n, 259_200n, 5n, HASH_DESKRIPSI,
     );
 
     const p = await kontrak.ambilProyek(1);
     expect(p.toObject()).to.deep.equal({
       klien: klien.address, tenggat, status: Status.Dibuat, penengahSiap: false,
       freelancer: freelancer.address, masaTinjau: 259_200n, masaPutusan: 259_200n,
-      penengah: penengah.address, batasTinjau: 0n, batasPutusan: 0n,
+      penengah: penengah.address, batasTinjau: 0n, batasPutusan: 0n, persenBiaya: 5n,
       nilai: NILAI, hashDeskripsi: HASH_DESKRIPSI, hashHasil: HASH_NOL,
     });
     expect(await kontrak.jumlahProyek()).to.equal(1n);
@@ -113,6 +113,29 @@ describe("buatProyek", () => {
   it("U07 menolak hash deskripsi kosong", async () => {
     const { kontrak, buat } = await loadFixture(siap);
     await ditolak(buat({ hash: HASH_NOL }), kontrak, "HashKosong");
+  });
+
+  for (const persen of [0, 21]) {
+    it(`U54 menolak persen biaya ${persen}`, async () => {
+      const { kontrak, buat } = await loadFixture(siap);
+      await ditolak(buat({ persen }), kontrak, "BiayaTidakValid");
+    });
+  }
+  for (const persen of [1, 20]) {
+    it(`U54 menerima persen biaya ${persen}`, async () => {
+      const { kontrak, buat } = await loadFixture(siap);
+      await buat({ persen });
+      expect((await kontrak.ambilProyek(1)).persenBiaya).to.equal(BigInt(persen));
+    });
+  }
+  it("U54 menolak nilai 99 wei dengan biaya 1%, karena biayanya 0 wei", async () => {
+    const { kontrak, buat } = await loadFixture(siap);
+    await ditolak(buat({ nilai: 99n, persen: 1 }), kontrak, "BiayaTidakValid");
+  });
+  it("U54 menerima nilai 100 wei dengan biaya 1%", async () => {
+    const { kontrak, buat } = await loadFixture(siap);
+    await buat({ nilai: 100n, persen: 1 });
+    expect((await kontrak.ambilProyek(1)).nilai).to.equal(100n);
   });
 
   it("U08 menolak ETH yang dikirim langsung", async () => {
