@@ -4,6 +4,8 @@ Versi 3, 30 Desember 2026, sesi S3 revisi. Dokumen internal, acuan untuk S4 revi
 
 **Yang berubah dari versi 2:** penengah mendapat biaya tetap yang disetor klien saat bersengketa (K11), sengketa mencantumkan hash hasil (K12), serta syarat dan rekam jejak penengah ditampilkan di web (K13). Jumlah status, jumlah fungsi, dan 12 pasangan fungsi dan status tidak berubah. Perbandingan rancangan ada di bagian 8 (K11), telusur kecurangan di 6.1, dan daftar dampak di bagian 12.
 
+**Koreksi 31 Desember 2026 (sesi P):** hanya teks di 7.4, 11, dan 12. Aturan, fungsi, dan kasus uji tidak berubah.
+
 Salinannya wajib ada di repo sebagai `docs/DESAIN-SISTEM.md`. Kalau kode dan dokumen ini berbeda, hentikan pekerjaan, tulis perbedaannya di `docs/HANDOFF.md`, dan bawa ke sesi P.
 
 ## 0. Ringkasan keputusan
@@ -591,7 +593,7 @@ Isi tabel adalah perhitungan rancangan, bukan hasil uji. Hal yang wajib ditulis 
 
 Kondisi gas yang dipisah: `serahkanHasil` pertama dan ulang; keputusan yang mengisi `saldoTarik` kosong dan yang sudah berisi.
 
-Beban E4: 30 proyek x 6 transaksi (F1, F2, F3, F5, F6, F12) = 180 transaksi, ditambah 30 transfer. Dengan blok 12 detik dan 1 sampai 2 blok per transaksi, perkiraannya 42 sampai 84 menit. Nilai proyek E4 cukup 0,0005 ETH: 30 proyek butuh 0,015 ETH, sehingga saldo klien 0,020 ETH (28 Des) cukup tanpa memutar dana. Gasnya sekitar 0,0000035 ETH pada harga 28 Des. Kalau saldo atau waktu kurang, turunkan menjadi 10 proyek dan tulis jumlahnya apa adanya.
+Beban E4: 30 proyek x 6 transaksi (F1, F2, F3, F5, F6, F12) = 180 transaksi, ditambah 30 transfer. Dengan blok 12 detik dan 1 sampai 2 blok per transaksi, perkiraannya 42 sampai 84 menit. Nilai proyek E4 cukup 0,0005 ETH: 30 proyek butuh 0,015 ETH. Saldo klien uji 0,01999 ETH (Etherscan, 31 Des) turun menjadi sekitar 0,010 ETH setelah proyek normal di R8, jadi tidak cukup. Sebelum E4 dan bagian Sepolia dari E2, dana uji dikembalikan dari akun freelancer uji ke klien uji. Transaksi pengembalian dicatat terpisah dan tidak dihitung sebagai data uji. Gas E4 kecil: di bawah 0,0001 ETH pada harga 31 Des (0,0023 gwei). Kalau saldo atau waktu kurang, turunkan menjadi 10 proyek dan tulis jumlahnya apa adanya.
 
 ### 7.5 Format data mentah
 
@@ -828,9 +830,9 @@ Struktur repo:
 | Hal | Dampak | Kapan diputuskan |
 |---|---|---|
 | Tema bentrok dengan kelompok lain atau tidak | Seluruh desain | Jawaban Gilang |
-| Gas versi 3 yang sebenarnya | Tabel gas di makalah, batas gas skrip | S4 revisi, R7 dan R8 |
+| Gas versi 3 di Sepolia | Tabel gas di makalah. Gas lokal sudah diukur di R7: deploy 10.318.875 (`amsterdam`), batas gas skrip 1.000.000 tetap cukup | R8 |
 | Harga gas Sepolia saat deploy ulang dan E4 | Hanya masalah kalau mendekati 1 gwei | Dicek sesaat sebelum R8 dan E4 |
-| Masukan dosen pada responsi 31 Desember | Bisa mengubah prioritas S5 | Setelah responsi |
+| Masukan dosen pada responsi 31 Desember | Bisa mengubah prioritas S5. Belum ada saat pemeriksaan S4 revisi, 31 Desember pagi | Setelah responsi |
 
 ## 12. Dampak perubahan versi 3
 
@@ -843,8 +845,8 @@ Struktur repo:
 | Angka lama | 339 tes dan gas di `HANDOFF.md` berlaku untuk versi 2 saja. Jangan dicampur dengan versi 3 di makalah |
 | Web (S5) | L2: persen biaya. L3: biaya saat bersengketa, petunjuk penengah, kartu rekam jejak. L5: penengah juga punya saldo. Mulai setelah R7, paling lambat 4 Januari |
 | Pengujian (S6) | SK4 menjadi rugi B, SK7 dipecah dua, 10 skenario, 3 kolom CSV baru, nilai E4 0,0005 ETH |
-| Sinopsis | Tidak diubah. Semua janjinya masih benar (bagian 9, J11) |
-| Slide dan naskah 31 Desember | Tidak diubah |
+| Sinopsis | Diubah di R12 revisi 7 (30 Des) menjadi versi 4: dua kalimat dan satu syarat di bagian Solusi memuat biaya penengah, tetap 1 halaman. Janji di bagian 9 tetap berlaku (J11) |
+| Slide dan naskah 31 Desember | Diubah di R12 revisi 7 (30 Des) menjadi versi 3: satu kartu di slide 3 beserta catatannya, serta jawaban nomor 1 dan 5 |
 | Paket responsi 7 Januari | Memuat biaya penengah dan alasan perubahannya, dengan alamat kontrak baru |
 | Makalah (S7) | K11 menjadi bahan subbab perancangan. Keterbatasan: T4, T5, T6, T9. Tidak ada referensi baru yang wajib; Gabuthy (2023), Aouidef dkk. (2021), dan Hasan dan Salah (2018) sudah ada di `REFERENSI-FREELANCECHAIN.md` |
 | Jadwal | S4 revisi memakai 1 sampai 5 Januari. S5 tetap selesai 12 Januari. Sebagai gantinya, termin dan perbandingan Layer 2 dibatalkan, bukan lagi "kalau sempat" |
