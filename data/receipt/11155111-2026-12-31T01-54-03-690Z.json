@@ -1,0 +1,236 @@
+{
+  "selesai": true,
+  "idProyek": "1",
+  "deskripsi": "{\"garam\":\"0xe662d4980fe609443ace72abb13a0e30cd1aef56fb2250c1802080efe7c30bdb\",\"judul\":\"Logo warung kopi\",\"kriteriaHasil\":\"Satu berkas SVG\",\"label\":\"data simulasi\",\"lingkup\":\"Satu logo, satu kali revisi\",\"versi\":1}",
+  "berkasHasil": "contoh berkas hasil, data simulasi",
+  "hashHasil": "0xd6a6d9c2a6d0cf757d23b65d6b487abce58b636298f1b9fe556d40ea7662c099",
+  "syarat": [
+    "0x4D78CA2881061e2a3D56EB1987E1806012D3252F",
+    "0x49AA05707BA2D8D31f05344B8a70924DA8C3283B",
+    1798682640,
+    180,
+    180,
+    5,
+    "0x713e98beb0841bcc4ae3462f65f3c4d8038a6646298a57b1ddaa990730833df8"
+  ],
+  "transaksi": [
+    {
+      "fungsi": "buatProyek",
+      "pemanggil": "klien",
+      "hash": "0xbe5a86e5aee2488596ec87e08371996dd3831de8ffecafb1677a02d2f43d4e30",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0xbe5a86e5aee2488596ec87e08371996dd3831de8ffecafb1677a02d2f43d4e30",
+        "status": 1,
+        "blockNumber": 12446301,
+        "blockHash": "0x24f3c0d138740819d1ab67a279db52dae2990a10d412243e3e2278b2a5e7f2c5",
+        "from": "0x3B3F87C44ac4f501c46007a1280AfF03174FDEc2",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "689645",
+        "gasPrice": "1048637",
+        "logs": [
+          {
+            "index": 524,
+            "address": "0xffffFFFfFFffffffffffffffFfFFFfffFFFfFFfE",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x0000000000000000000000003b3f87c44ac4f501c46007a1280aff03174fdec2",
+              "0x000000000000000000000000376a371cb22e723d67cc0c2893f6f4715202c5a7"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000002386f26fc10000"
+          },
+          {
+            "index": 525,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x3d1febaa7aa469ac4cb12eca9f6314248a970503ed36a2aaa83677207ff0ee56",
+              "0x0000000000000000000000003b3f87c44ac4f501c46007a1280aff03174fdec2",
+              "0x0000000000000000000000004d78ca2881061e2a3d56eb1987e1806012d3252f",
+              "0x00000000000000000000000049aa05707ba2d8d31f05344b8a70924da8c3283b"
+            ],
+            "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000000000000006b35b81000000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000000b40000000000000000000000000000000000000000000000000000000000000005713e98beb0841bcc4ae3462f65f3c4d8038a6646298a57b1ddaa990730833df8"
+          }
+        ]
+      }
+    },
+    {
+      "fungsi": "terimaPeranPenengah",
+      "pemanggil": "penengah",
+      "hash": "0x3043d6e61b00449872c33c41ffb4b82b76983160f4116d84f4d88e6b95651776",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0x3043d6e61b00449872c33c41ffb4b82b76983160f4116d84f4d88e6b95651776",
+        "status": 1,
+        "blockNumber": 12446302,
+        "blockHash": "0x6da5f0546890f79c09f450cbf5ac249b65536e7c8503bacf2fa29fe0aa3b4e42",
+        "from": "0x49AA05707BA2D8D31f05344B8a70924DA8C3283B",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "32058",
+        "gasPrice": "1174641",
+        "logs": [
+          {
+            "index": 580,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x5210addc0be62c2a0494b8fe4c9c11ed88b605b52074ee64697223bf84237bf2",
+              "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "0x00000000000000000000000049aa05707ba2d8d31f05344b8a70924da8c3283b"
+            ],
+            "data": "0x"
+          }
+        ]
+      }
+    },
+    {
+      "fungsi": "setujuiSyarat",
+      "pemanggil": "freelancer",
+      "hash": "0xb307f40b78f8a2a9ee412f5ac935f91405b4a3449dacdd97a5da524854878888",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0xb307f40b78f8a2a9ee412f5ac935f91405b4a3449dacdd97a5da524854878888",
+        "status": 1,
+        "blockNumber": 12446303,
+        "blockHash": "0xdc871977ae3809f8e1b44901721e71f03da50df9e38b763bd3a71b87f6a51dbb",
+        "from": "0x4D78CA2881061e2a3D56EB1987E1806012D3252F",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "32201",
+        "gasPrice": "1221513",
+        "logs": [
+          {
+            "index": 146,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x775cd365074f1f6a910c5833ff72b6b1c38fd6199534cc9da080ee847698d031",
+              "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "0x0000000000000000000000004d78ca2881061e2a3d56eb1987e1806012d3252f"
+            ],
+            "data": "0x"
+          }
+        ]
+      }
+    },
+    {
+      "fungsi": "serahkanHasil",
+      "pemanggil": "freelancer",
+      "hash": "0x28814f786773c2bf3abb53c5e697b6c2dd1046e25950609b48943a147d4991a6",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0x28814f786773c2bf3abb53c5e697b6c2dd1046e25950609b48943a147d4991a6",
+        "status": 1,
+        "blockNumber": 12446305,
+        "blockHash": "0x4453eb5858c11f7a47552da7b155dcf73493f76c14ec29a70438f2229b617d78",
+        "from": "0x4D78CA2881061e2a3D56EB1987E1806012D3252F",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "155427",
+        "gasPrice": "1183913",
+        "logs": [
+          {
+            "index": 1281,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x60da87466490d5974acb83ff66588884253a02adfe5a9b86a89898c4bd81d519",
+              "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "0xd6a6d9c2a6d0cf757d23b65d6b487abce58b636298f1b9fe556d40ea7662c099"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000000000006b35b6c0"
+          }
+        ]
+      }
+    },
+    {
+      "fungsi": "setujuiHasil",
+      "pemanggil": "freelancer",
+      "hash": "0x642449ea066813b6fc9e72ad34e2f7ed39ce569c829054e707313e5692fd1797",
+      "alasan": "BukanKlien()",
+      "receipt": {
+        "transactionHash": "0x642449ea066813b6fc9e72ad34e2f7ed39ce569c829054e707313e5692fd1797",
+        "status": 0,
+        "blockNumber": 12446306,
+        "blockHash": "0x743bbcd6c95d72708e2d9a5211b4187b3815b2bb3bfb650cb2b109b07280e8a3",
+        "from": "0x4D78CA2881061e2a3D56EB1987E1806012D3252F",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "19352",
+        "gasPrice": "1294760",
+        "logs": []
+      }
+    },
+    {
+      "fungsi": "setujuiHasil",
+      "pemanggil": "klien",
+      "hash": "0xce01f112ec2a2b4fad047080ba644839be23edc5333b29300e722225e413e292",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0xce01f112ec2a2b4fad047080ba644839be23edc5333b29300e722225e413e292",
+        "status": 1,
+        "blockNumber": 12446307,
+        "blockHash": "0xafe36e3cc8009670b596e23c1e5fe2bfcf4ef8494d6c39b9521a85125cbeecc4",
+        "from": "0x3B3F87C44ac4f501c46007a1280AfF03174FDEc2",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "147983",
+        "gasPrice": "1439653",
+        "logs": [
+          {
+            "index": 755,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x3c36c06a1ad5372fea81a31314218f4ea6bc2235041f0aebbbbf46a4742c15b3",
+              "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "0xd6a6d9c2a6d0cf757d23b65d6b487abce58b636298f1b9fe556d40ea7662c099"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      }
+    },
+    {
+      "fungsi": "tarikSaldo",
+      "pemanggil": "freelancer",
+      "hash": "0xbe53ee66026cb55a7cb2db75edaf9bcab363034bd951b6d280ee3a8f75b7fa55",
+      "alasan": null,
+      "receipt": {
+        "transactionHash": "0xbe53ee66026cb55a7cb2db75edaf9bcab363034bd951b6d280ee3a8f75b7fa55",
+        "status": 1,
+        "blockNumber": 12446308,
+        "blockHash": "0x73628fab5d7ca464085f7bc37ed4f9d62acb38eb6dd7c5a54109a1d2bb5fcd55",
+        "from": "0x4D78CA2881061e2a3D56EB1987E1806012D3252F",
+        "to": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+        "contractAddress": null,
+        "gasUsed": "40521",
+        "gasPrice": "1489171",
+        "logs": [
+          {
+            "index": 256,
+            "address": "0xffffFFFfFFffffffffffffffFfFFFfffFFFfFFfE",
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x000000000000000000000000376a371cb22e723d67cc0c2893f6f4715202c5a7",
+              "0x0000000000000000000000004d78ca2881061e2a3d56eb1987e1806012d3252f"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000002386f26fc10000"
+          },
+          {
+            "index": 257,
+            "address": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+            "topics": [
+              "0x5624e0b8f9c9b26299bd95db84cf6a1dc3cdb3d4306c08e8de5547673f1ddfd1",
+              "0x0000000000000000000000004d78ca2881061e2a3d56eb1987e1806012d3252f"
+            ],
+            "data": "0x000000000000000000000000000000000000000000000000002386f26fc10000"
+          }
+        ]
+      }
+    }
+  ],
+  "chainId": 11155111,
+  "alamatKontrak": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+  "commit": "30504e23ae6b82a09ad978f5b449f1252a6b6eea",
+  "waktuMulai": "2026-12-31T01:54:03.690Z",
+  "label": "data simulasi",
+  "waktuSelesai": "2026-12-31T01:56:13.061Z"
+}

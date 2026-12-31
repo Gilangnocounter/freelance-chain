@@ -1,0 +1,22 @@
+{
+  "chainId": 11155111,
+  "alamat": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+  "blokDeploy": 12446298,
+  "waktu": "2026-12-31T01:53:36.000Z",
+  "commit": "30504e23ae6b82a09ad978f5b449f1252a6b6eea",
+  "kodeSesuaiCommit": true,
+  "txHash": "0x42ae8636ae70c83538095b1d11f1ee0e8524da04ab19d0c2f0d7f1b757e3690d",
+  "label": "data simulasi",
+  "receipt": {
+    "transactionHash": "0x42ae8636ae70c83538095b1d11f1ee0e8524da04ab19d0c2f0d7f1b757e3690d",
+    "status": 1,
+    "blockNumber": 12446298,
+    "blockHash": "0xf59695804f6f2d6094938b0f2ffea9ce81f1bfbed2c33d63d6cbed33f72da85f",
+    "from": "0xf4b14265B0A0bae97499970129440341d3371cF9",
+    "to": null,
+    "contractAddress": "0x376a371cb22e723D67CC0C2893f6f4715202c5a7",
+    "gasUsed": "10318875",
+    "gasPrice": "1078208",
+    "logs": []
+  }
+}
