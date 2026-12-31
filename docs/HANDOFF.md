@@ -1,6 +1,6 @@
 # Handoff
 
-Terakhir diperbarui: 30 Desember 2026, sesi S4 revisi (kontrak versi 3).
+Terakhir diperbarui: 31 Desember 2026, sesi S4 revisi, R8 (deploy ulang Sepolia).
 
 ## Status
 
@@ -8,7 +8,7 @@ Terakhir diperbarui: 30 Desember 2026, sesi S4 revisi (kontrak versi 3).
 |---|---|
 | S4 versi 2, tugas 1 sampai 9 | Selesai 28 Desember 2026, commit `c58b8c3` |
 | R1 sampai R7 | Selesai |
-| R8 deploy ulang | Belum |
+| R8 deploy ulang | Selesai 31 Desember 2026, commit `30504e2` |
 
 Remote: <https://github.com/Gilangnocounter/freelance-chain> (publik).
 
@@ -63,9 +63,30 @@ Dari semua tes, optimizer aktif 200 runs, evm cancun. Bukan angka E3; kondisi ya
 
 Gas versi 2 ada di `data/laporan/140328b/`.
 
+## Sepolia, kontrak versi 3 (berlaku)
+
+Kontrak: [`0x376a371cb22e723D67CC0C2893f6f4715202c5a7`](https://sepolia.etherscan.io/address/0x376a371cb22e723D67CC0C2893f6f4715202c5a7#code), blok deploy 12446298, 2026-12-31T01:53:36.000Z, commit `30504e2` (kode `kontrak/` identik dengan `ad79a58`), `kodeSesuaiCommit` true. Kode terverifikasi di Etherscan (Exact Match), dan ABI di sana memuat `persenBiaya` di `buatProyek`. Alamat ada di `deployments/11155111.json`, receipt ada di `data/receipt/11155111-2026-12-31T01-54-03-690Z.json`.
+
+Dibaca dari kontrak setelah selesai: proyek 1 berstatus `Selesai`, `persenBiaya` 5, nilai 0,01 ETH, saldo kontrak 0, `saldoTarik` ketiga peran 0, dan freelancer sudah menarik 0,01 ETH (event `SaldoDitarik`).
+
+| Transaksi | Pemanggil | Hasil | Gas Sepolia | Gas simulasi `amsterdam` |
+|---|---|---|---|---|
+| [Deploy](https://sepolia.etherscan.io/tx/0x42ae8636ae70c83538095b1d11f1ee0e8524da04ab19d0c2f0d7f1b757e3690d) | Deployer | Berhasil | 10.318.875 | 10.318.875 |
+| [`buatProyek`](https://sepolia.etherscan.io/tx/0xbe5a86e5aee2488596ec87e08371996dd3831de8ffecafb1677a02d2f43d4e30) | Klien | Berhasil | 689.645 | 689.633 |
+| [`terimaPeranPenengah`](https://sepolia.etherscan.io/tx/0x3043d6e61b00449872c33c41ffb4b82b76983160f4116d84f4d88e6b95651776) | Penengah | Berhasil | 32.058 | 32.058 |
+| [`setujuiSyarat`](https://sepolia.etherscan.io/tx/0xb307f40b78f8a2a9ee412f5ac935f91405b4a3449dacdd97a5da524854878888) | Freelancer | Berhasil | 32.201 | 32.201 |
+| [`serahkanHasil`](https://sepolia.etherscan.io/tx/0x28814f786773c2bf3abb53c5e697b6c2dd1046e25950609b48943a147d4991a6) | Freelancer | Berhasil | 155.427 | 155.427 |
+| [`setujuiHasil`](https://sepolia.etherscan.io/tx/0x642449ea066813b6fc9e72ad34e2f7ed39ce569c829054e707313e5692fd1797) | Freelancer | **Ditolak** `BukanKlien()` | 19.352 | 19.352 |
+| [`setujuiHasil`](https://sepolia.etherscan.io/tx/0xce01f112ec2a2b4fad047080ba644839be23edc5333b29300e722225e413e292) | Klien | Berhasil | 147.983 | 147.983 |
+| [`tarikSaldo`](https://sepolia.etherscan.io/tx/0xbe53ee66026cb55a7cb2db75edaf9bcab363034bd951b6d280ee3a8f75b7fa55) | Freelancer | Berhasil | 40.521 | 40.521 |
+
+Selisih hanya di `buatProyek`: 12 gas. Harga gas berkisar 0,0010 sampai 0,0015 gwei.
+
+Saldo uji sesudah R8: klien sekitar 0,009999 ETH, freelancer 0,025000 ETH, penengah 0,005000 ETH. Sebelum E4 dan bagian Sepolia dari E2, dana uji dikembalikan dari freelancer ke klien (desain 7.4).
+
 ## Sepolia, kontrak lama (versi 2)
 
-Kontrak: [`0x7D48B133139fa4C42d89F15F3Ba830EdfB520668`](https://sepolia.etherscan.io/address/0x7D48B133139fa4C42d89F15F3Ba830EdfB520668#code), blok deploy 12428291, commit `c3c8d53`. Kode terverifikasi di Etherscan. Alamat ada di `deployments/11155111.json`, receipt ada di `data/receipt/11155111-2026-12-28T06-43-15-316Z.json`.
+Kontrak: [`0x7D48B133139fa4C42d89F15F3Ba830EdfB520668`](https://sepolia.etherscan.io/address/0x7D48B133139fa4C42d89F15F3Ba830EdfB520668#code), blok deploy 12428291, commit `c3c8d53`. Kode terverifikasi di Etherscan. Alamat diarsipkan di `deployments/arsip/11155111-0x7D48B133.json`, receipt ada di `data/receipt/11155111-2026-12-28T06-43-15-316Z.json`.
 
 Proyek 1 berstatus `Selesai`. Freelancer menarik 0,01 ETH dan saldo kontrak kembali 0. Keadaan ini dicek ulang lewat RPC kedua.
 
@@ -109,6 +130,8 @@ Proyek 1 berstatus `Selesai`. Freelancer menarik 0,01 ETH dan saldo kontrak kemb
 
 ## Kendala dan catatan
 
+- R8: saat sesi dimulai, `docs/DESAIN-SISTEM.md` terhapus di folder kerja dan ada salinan identik `docs/DESAIN-FREELANCECHAIN.md` yang belum dilacak. Atas keputusan Gilang, berkas asli dipulihkan dan diedit. Salinan itu dan `docs/final_output/` tidak disentuh.
+- R8: branch lokal `s4r/sepolia` (commit `ed2039b`, belum di-push) berisi pengarsipan alamat yang sama. Tidak dipakai dan tidak dihapus.
 - Build dengan `--coverage` menulis bytecode berinstrumentasi ke `artifacts/`. `hardhat run` selalu mengompilasi ulang, dan `scripts/laporan.ts` memakai folder terpisah, jadi tidak ikut ter-deploy. Jangan mengambil ABI atau bytecode dari `artifacts/` langsung setelah menjalankan cakupan dengan tangan.
 - Solc memperingatkan `selfdestruct` usang di `contracts/uji/PemaksaEth.sol`. Itu disengaja, hanya untuk U49.
 - Bytecode profil `default` dan `production` sudah dibandingkan dan identik, dan verifikasi Etherscan berhasil.
@@ -117,7 +140,7 @@ Proyek 1 berstatus `Selesai`. Freelancer menarik 0,01 ETH dan saldo kontrak kemb
 
 ## Langkah berikutnya
 
-1. R8: deploy ulang ke Sepolia, verifikasi, satu proyek normal dan satu transaksi ditolak. Paling lambat 5 Januari 2027.
+1. Gilang mengirim alamat kontrak baru ke sesi P.
 2. Sesi P: baca berkas ini dan buat prompt S5.
 3. S5: aplikasi web, mulai paling lambat 4 Januari 2027.
 
